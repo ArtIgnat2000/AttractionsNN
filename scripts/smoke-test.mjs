@@ -159,7 +159,7 @@ shortBtn.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
 ok($$('.dot').length === TOTAL_KEY, `в «Коротком путешествии» ${TOTAL_KEY} точек-навигации`);
 ok(Number($('#counter').textContent.split('/')[1]) === TOTAL_KEY, `счётчик показывает ${TOTAL_KEY} слайдов`);
 ok($$('.festival-layout').length === 0 || !doc.querySelector('.festival-layout.active'), 'слайды пересобраны при смене режима');
-ok(!$('#s-khutor') || !slides().includes(doc.querySelector('#s-khutor')), '«Щелковский хутор» не входит в короткий маршрут');
+ok(!$('#s-khutor') || !slides().includes(doc.querySelector('#s-khutor')), '«Щёлковский хутор» не входит в короткий маршрут');
 ok($('.mode-card[data-mode="short"]').getAttribute('aria-pressed') === 'true', 'карточка «Короткое путешествие» помечена выбранной');
 
 // …и возвращаемся в «Большое путешествие»
