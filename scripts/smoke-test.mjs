@@ -15,7 +15,8 @@ const ok = (cond, name) => {
   if (cond) { passed++; console.log(`  ✓ ${name}`); }
   else { failed++; console.error(`  ✗ ${name}`); }
 };
-const exists = async rel => { try { await fs.stat(path.join(dist, rel)); return true; } catch { return false; } };
+const stripQuery = url => url.split('?')[0];
+const exists = async rel => { try { await fs.stat(path.join(dist, stripQuery(rel))); return true; } catch { return false; } };
 
 /* ---------- 1. Состав dist/ ---------- */
 console.log('\n[1] Файлы сборки');
@@ -30,7 +31,7 @@ ok(!/data:image|data:audio|data:font/.test(html), 'нет data-URI для изо
 ok(!/base64/.test(html), 'нет base64 в HTML');
 ok((html.match(/<picture>/g) || []).length >= 5, 'блоки <picture> присутствуют (статичные изображения)');
 ok(/fetchpriority="high"/.test(html), 'у обложки fetchpriority="high"');
-ok(html.includes('type="module" src="assets/app.js"'), 'приложение подключено как module');
+ok(/type="module" src="assets\/app\.js\?v=[^"]+"/.test(html), 'приложение подключено как module с fingerprint');
 ok(/<link rel="preload" as="font"/.test(html), 'критичные шрифты предзагружаются');
 
 /* ---------- 3. Все локальные ссылки из dist/ ведут на существующие файлы ---------- */
@@ -60,7 +61,7 @@ for (const key of audioKeys) if (!(await exists(`assets/audio/${key}.mp3`))) aud
 ok(audioMissing === 0, `все ${audioKeys.length} аудиофайлов на месте`);
 const appJs = await fs.readFile(path.join(dist, 'assets/app.js'), 'utf8');
 ok(!appJs.includes('data:audio'), 'в JS нет base64-аудио');
-ok(/assets\/audio\/\$\{/.test(appJs) || appJs.includes('assets/audio/'), 'URL аудио строится из ключа по клику');
+ok(appJs.includes('assets/audio/'), 'URL аудио строится из ключа по клику');
 
 /* ---------- 5. Логика приложения в jsdom ---------- */
 console.log('\n[5] jsdom: навигация и интерактив');
@@ -123,7 +124,7 @@ ok(Number($('#stars').textContent) === expected, `звёздочек: ${expected
 // Озвучка: по нажатию создаётся Audio с правильным URL, повторное нажатие останавливает
 const voiceBtn = $('.quiz-header .voice-btn');
 voiceBtn.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
-ok(createdAudio.length === 1 && createdAudio[0] === 'assets/audio/quiz.mp3', 'озвучка грузится только после нажатия');
+ok(createdAudio.length === 1 && createdAudio[0].startsWith('assets/audio/quiz.mp3'), 'озвучка грузится только после нажатия');
 ok(voiceBtn.classList.contains('playing'), 'кнопка озвучки в состоянии воспроизведения');
 voiceBtn.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
 ok(!voiceBtn.classList.contains('playing'), 'повторное нажатие останавливает озвучку');
