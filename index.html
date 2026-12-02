@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Интерактивная презентация для детей 8 лет: двенадцать достопримечательностей Нижнего Новгорода, озвучка и викторина.">
+<meta name="description" content="Интерактивная презентация для детей 8 лет: достопримечательности Нижнего Новгорода, озвучка и викторина.">
 <meta name="theme-color" content="#fbf7ef">
 <title>Нижний Новгород — путешествие для детей</title>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
@@ -17,7 +17,15 @@
 <body>
 <header class="top">
   <div class="brand"><i class="brand-mark"></i>Нижний Новгород</div>
-  <nav class="dots" id="dots" aria-label="Слайды"></nav>
+  <div class="top-actions">
+    <nav class="dots" id="dots" aria-label="Слайды"></nav>
+    <button class="gear-btn" id="modeGear" type="button" aria-label="Настройка презентации: короткий или большой маршрут" aria-expanded="false" aria-controls="modePopover" title="Настройка презентации"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="gear-btn-label" id="modeGearLabel">Большое путешествие</span></button>
+    <div class="mode-popover" id="modePopover" role="dialog" aria-label="Настройка презентации" hidden>
+      <p class="mode-popover-title">Настройка презентации</p>
+      <button class="mode-option" type="button" data-mode="short" aria-pressed="false"><b>Короткое путешествие</b><span>12 главных мест — быстрое знакомство</span></button>
+      <button class="mode-option" type="button" data-mode="all" aria-pressed="true"><b>Большое путешествие</b><span>Все 27 мест — полный маршрут по городу</span></button>
+    </div>
+  </div>
 </header>
 <nav class="progress" id="progress" aria-label="Оглавление слайдов"></nav>
 <main id="deck">
@@ -40,6 +48,11 @@
         </picture>
       </figure>
       <p class="cover-age">Путешествие для детей 8 лет</p>
+      <div class="mode-picker" role="group" aria-label="Настройка презентации">
+        <p class="mode-picker-title">Настройка презентации</p>
+        <button class="mode-card" type="button" data-mode="short" aria-pressed="false"><span class="mode-card-badge">12</span><span class="mode-card-text"><b>Короткое путешествие</b><span>только главные места — быстрое знакомство</span></span></button>
+        <button class="mode-card" type="button" data-mode="all" aria-pressed="true"><span class="mode-card-badge">27</span><span class="mode-card-text"><b>Большое путешествие</b><span>полный маршрут: кремль, улицы, Стрелка и окраины</span></span></button>
+      </div>
       <div class="marquee" aria-hidden="true"><span class="marquee-track" id="marqueeTrack"></span></div>
     </div>
   </section>
@@ -54,12 +67,13 @@
     <div class="discovery">
       <p class="eyebrow">Посмотрим вместе</p>
       <h2>Что объединяет эти места?</h2>
+      <div><button class="voice-btn" type="button" data-audio="word" aria-pressed="false">🔊 Слушать</button></div>
       <div class="discovery-scenes">
         <figure>
           <picture>
             <source type="image/avif" srcset="assets/images/park-640.avif 640w, assets/images/park-960.avif 960w, assets/images/park-1376.avif 1376w" sizes="(max-width: 900px) 30vw, 430px">
             <source type="image/webp" srcset="assets/images/park-640.webp 640w, assets/images/park-960.webp 960w, assets/images/park-1376.webp 1376w" sizes="(max-width: 900px) 30vw, 430px">
-            <img src="assets/images/park-1376.jpg" srcset="assets/images/park-640.jpg 640w, assets/images/park-960.jpg 960w, assets/images/park-1376.jpg 1376w" sizes="(max-width: 900px) 30vw, 430px" alt="Парк «Швейцария»: дорожка среди зелёных деревьев на склоне" width="1376" height="768" loading="lazy" decoding="async">
+            <img src="assets/images/park-1376.jpg" srcset="assets/images/park-640.jpg 640w, assets/images/park-960.jpg 960w, assets/images/park-1376.jpg 1376w" sizes="(max-width: 900px) 30vw, 430px" alt="Парк «Швейцария»: дорожка среди осенних берёз на склоне" width="1376" height="768" loading="lazy" decoding="async">
           </picture>
           <figcaption>Парк</figcaption>
         </figure>
@@ -67,7 +81,7 @@
           <picture>
             <source type="image/avif" srcset="assets/images/khutor-640.avif 640w, assets/images/khutor-960.avif 960w, assets/images/khutor-1376.avif 1376w" sizes="(max-width: 900px) 30vw, 430px">
             <source type="image/webp" srcset="assets/images/khutor-640.webp 640w, assets/images/khutor-960.webp 960w, assets/images/khutor-1376.webp 1376w" sizes="(max-width: 900px) 30vw, 430px">
-            <img src="assets/images/khutor-1376.jpg" srcset="assets/images/khutor-640.jpg 640w, assets/images/khutor-960.jpg 960w, assets/images/khutor-1376.jpg 1376w" sizes="(max-width: 900px) 30vw, 430px" alt="Щелковский хутор: большой деревянный дом из брёвен" width="1376" height="768" loading="lazy" decoding="async">
+            <img src="assets/images/khutor-1376.jpg" srcset="assets/images/khutor-640.jpg 640w, assets/images/khutor-960.jpg 960w, assets/images/khutor-1376.jpg 1376w" sizes="(max-width: 900px) 30vw, 430px" alt="Щелковский хутор: деревянная Вознесенская церковь XVII века в зелёном парке" width="1376" height="768" loading="lazy" decoding="async">
           </picture>
           <figcaption>Деревянный дом</figcaption>
         </figure>
@@ -124,7 +138,7 @@
 
 <nav class="controls" aria-label="Управление презентацией">
   <button class="control" id="previousSlide" type="button" aria-label="Предыдущий слайд" title="Назад (←)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
-  <span class="counter" id="counter">1 / 17</span>
+  <span class="counter" id="counter">1 / 32</span>
   <button class="control" id="nextSlide" type="button" aria-label="Следующий слайд" title="Вперёд (→)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
   <span class="toolbar-divider" aria-hidden="true"></span>
   <button class="control" id="fullscreenBtn" type="button" aria-label="Полноэкранный режим" title="Полный экран (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>

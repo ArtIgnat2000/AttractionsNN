@@ -1,6 +1,14 @@
 # AttractionsNN
 
-Интерактивная презентация «Нижний Новгород — путешествие для детей»: 17 слайдов, озвучка достопримечательностей и викторина.
+Интерактивная презентация «Нижний Новгород — путешествие для детей»: 32 слайда в режиме «Большое путешествие» (27 достопримечательностей) и 17 слайдов в режиме «Короткое путешествие» (12 главных), озвучка и викторина.
+
+## Маршрут и настройка презентации
+
+Достопримечательности идут в порядке путешествия: **Вокруг Кремля → Большая Покровская → Старые улочки → Стрелка и Заречная часть → Зелёные места → Автозавод и Сормово**. Нижегородский кремль — первый слайд.
+
+Настройка презентации («Короткое путешествие» / «Большое путешествие») — на обложке и кнопкой-шестерёнкой в правом верхнем углу; выбор сохраняется в браузере (localStorage `nn-mode`). По умолчанию открывается «Большое путешествие» (defaultMode в `assets/data.js`). Главные места помечены флагом `key` в данных.
+
+Тексты всех озвученных слайдов — в [`docs/voiceover.md`](docs/voiceover.md).
 
 ## Структура
 
@@ -8,14 +16,15 @@
 - `assets/styles.css` — все стили, включая `@font-face` (подмножества latin/cyrillic, `font-display: swap`).
 - `assets/data.js` — контент презентации (тексты, слайды, вопросы викторины) как ES-модуль.
 - `assets/app.js` — логика: навигация, ленивое создание слайдов достопримечательностей и викторины, озвучка по нажатию, подгонка заголовков через `requestAnimationFrame`.
-- `assets/images/original/*.jpg` — исходные иллюстрации 1376×768 (источник для сборки).
+- `assets/images/original/*.jpg` — исходные фотографии 1376×768 (источник для сборки).
 - `assets/images/*-{640,960,1376}.{avif,webp,jpg}` — готовые варианты изображений, закоммичены в репозиторий, чтобы сайт работал из корня без сборки.
-- `assets/audio/*.mp3` — озвучка (13 файлов, загружаются только по нажатию кнопки).
+- `assets/audio/*.mp3` — озвучка (32 файла, загружаются только по нажатию кнопки; тексты — в `docs/voiceover.md`).
 - `assets/fonts/*.woff2` — шрифты Unbounded, Manrope, JetBrains Mono.
 - `scripts/build.mjs` — сборка в `dist/`: адаптивные изображения (AVIF/WebP/JPEG, 640/960/1376 px), минификация CSS/JS, копирование статики.
 - `scripts/smoke-test.mjs` — функциональный смоук-тест собранного сайта (jsdom) + проверка всех ссылок.
 - `.github/workflows/deploy-pages.yml` — сборка и публикация на GitHub Pages при изменении `main`.
 - `docs/performance.md` — результаты аудита и план оптимизации (выполнено).
+- `docs/voiceover.md` — тексты озвучки всех слайдов (для повторной записи и переиспользования).
 
 ## Локальный запуск
 
@@ -57,8 +66,38 @@ Workflow **Deploy static site to GitHub Pages** при пуше в `main` вып
 
 Подробности, замеры и ограничения (GitHub Pages и кэширование, отсутствие браузера в среде разработки) — в [`docs/performance.md`](docs/performance.md).
 
-## Источники иллюстраций
+## Источники фотографий
 
-- Парк «Швейцария» — рисунок по фотографии swissparknn.ru, источник: [Т—Ж](https://t-j.ru/dostoprimechatelnosti-nizhniy/).
-- Чкаловская лестница — рисунок по фотографии путешественника на [Tripadvisor](https://tripadvisor.ru/LocationPhotoDirectLink-g298515-d305008-i336116185-Chkalov_Staircase-Nizhny_Novgorod_Nizhny_Novgorod_Oblast_Volga_District.html) (вид снизу).
-- Факты о достопримечательностях и фотографии — из статьи Т—Ж «25 достопримечательностей Нижнего Новгорода».
+Все 27 фотографий достопримечательностей — реальные фотографии объектов (привязка к виду, красным стенам кремля и памятнику Минина и Пожарского сохранена; художественная ретушь: кадрирование, коррекция света/цвета, сглаживание шума). Лицензия на источники не ограничивалась. Водяные знаки убраны кропом. Слишком мелкие исходники сглажены до 1376×768.
+
+| Слайда | Материал (see `photo-candidates/`) | Источник (сайт) |
+|--------|-------------------------------------|------------------|
+| Нижегородский кремль | `kremlin/source.jpg` | [TripGuide.ru](https://tripguide.ru/) |
+| Художественный музей | `artmuseum/3-2.jpg` | [Wikimedia Commons](https://commons.wikimedia.org/) |
+| Площадь Минина и Пожарского | `mininin-square/results-3.jpg` | [Russpass](https://russpass.ru/event/5fbcabe15e7ea700188dea15) |
+| Памятник Минину и Пожарскому | `mininin-pomnik/results-1.jpg` | [nizhnij-novgorod-dostoprimechatelnosti.ru](https://nizhnij-novgorod-dostoprimechatelnosti.ru/) |
+| Усадьба Рукавишниковых | `rukavishnikov/results-4.jpg` | [architectureguru.ru](https://architectureguru.ru/) |
+| Чкаловская лестница | `chkalov/results-2.jpg` | [Путёвка](https://www.putevka.com/) |
+| Домик Петра Первого | `petra/27-4.webp` | [Медиалайк](https://medialike.ru/mesta/6602-nizhniy-novgorod-pochainskaya-ulica-27.html) |
+| Рождественская улица | `rozhdestvenskaya/results-3.jpg` | [nizhnij-novgorod-dostoprimechatelnosti.ru](https://nizhnij-novgorod-dostoprimechatelnosti.ru/rozhdestvenskaya-ulicza/) |
+| Большая Покровская | `pokrovskaya/results-4.jpg` | [Tripadvisor](https://www.tripadvisor.ru/) |
+| Театр драмы | `dramteatr/13-2.jpg` | открытый поиск (см. `photo-candidates/NOTES.md`) |
+| Госбанк | `gosbank/26-4.jpg` | [Tripadvisor](https://www.tripadvisor.ru/) |
+| Театр кукол | `kukolteatr/39-1.jpg` | [Wikimedia Commons](https://commons.wikimedia.org/) |
+| Палаты Олисова | `olisov/results-1.jpg` | [Tripadvisor](https://www.tripadvisor.ru/) |
+| Домик Каширина | `kashirin/results-2.jpg` | [Путёвка](https://www.putevka.com/) |
+| Серобусыгинский квартал | `serobusyginsky/59-1.jpg` | [NewsNN](https://newsnn.ru/news/2025-07-09/s-59-pod-ezdami-i-dlinoy-v-1-km-kak-vyglyadit-samyy-bolshoy-dom-v-nizhnem-novgorode-5432255) |
+| Печерский монастырь | `monastery/results-4.jpg` | [33ways.ru](https://33ways.ru/rossija/pechersky-voznesensky-monastyr-nizhny-novgorod/) |
+| Пакгаузы | `pakgauzy/results-4.jpg` | [packhouses.strelkapark.ru](https://packhouses.strelkapark.ru/) |
+| Собор Александра Невского | `nevsky/results-4.jpg` | [Advantour](https://advantour.com/) |
+| Стадион «Нижний Новгород» | `stadion/results-1.webp` | открытый поиск (см. `photo-candidates/NOTES.md`) |
+| Нижегородская ярмарка | `yarmarka/results-2.jpg` | [Putidorogi-NN](https://putidorogi-nn.ru/) |
+| Гребной канал | `grebnoy2/results-1.jpg` | [ru.wikipedia.org](https://ru.wikipedia.org/wiki/Гребной_канал_(Нижний_Новгород)) |
+| Нижегородский цирк | `cirk/results-1.jpg` | [live.mts.ru](https://live.mts.ru/) |
+| Музей «Паровозы России» | `parovoz/results-4.jpg` | [NashaPlaneta](https://nashaplaneta.net/) |
+| Парк «Швейцария» | `park/results-2.jpg` | [Tripadvisor](https://www.tripadvisor.ru/) |
+| Щелковский хутор | `khutor/results-2.jpg` | [Tonkosti.ru](https://tonkosti.ru/) |
+| Музей истории ГАЗ | `gaz/results-3.webp` | [Mamado.su](https://mamado.su/) |
+| Спасо-Преображенский собор | `spasopreobrazh/results-3.jpg` | [Putidorogi-NN](https://putidorogi-nn.ru/evropa/797-spaso-preobrazhenskij-sobor-v-nizhnem-novgorode) |
+
+Каталог кандидатов и обоснования выбора — `photo-candidates/NOTES.md`. Факты о достопримечательностях — из статьи [Т—Ж «25 достопримечательностей Нижнего Новгорода»](https://t-j.ru/dostoprimechatelnosti-nizhniy/) и статьи [Extraguide «Топ-80 достопримечательностей Нижнего Новгорода»](https://extraguide.ru/russia/nizhny-novgorod/sights/).
