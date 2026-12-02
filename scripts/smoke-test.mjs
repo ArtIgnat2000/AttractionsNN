@@ -15,8 +15,7 @@ const ok = (cond, name) => {
   if (cond) { passed++; console.log(`  ✓ ${name}`); }
   else { failed++; console.error(`  ✗ ${name}`); }
 };
-const stripQuery = url => url.split('?')[0];
-const exists = async rel => { try { await fs.stat(path.join(dist, stripQuery(rel))); return true; } catch { return false; } };
+const exists = async rel => { try { await fs.stat(path.join(dist, rel)); return true; } catch { return false; } };
 
 /* ---------- 1. Состав dist/ ---------- */
 console.log('\n[1] Файлы сборки');
@@ -31,7 +30,7 @@ ok(!/data:image|data:audio|data:font/.test(html), 'нет data-URI для изо
 ok(!/base64/.test(html), 'нет base64 в HTML');
 ok((html.match(/<picture>/g) || []).length >= 5, 'блоки <picture> присутствуют (статичные изображения)');
 ok(/fetchpriority="high"/.test(html), 'у обложки fetchpriority="high"');
-ok(/type="module" src="assets\/app\.js\?v=[^"]+"/.test(html), 'приложение подключено как module с fingerprint');
+ok(html.includes('type="module" src="assets/app.js"'), 'приложение подключено как module');
 ok(/<link rel="preload" as="font"/.test(html), 'критичные шрифты предзагружаются');
 
 /* ---------- 3. Все локальные ссылки из dist/ ведут на существующие файлы ---------- */

@@ -6,16 +6,14 @@ import { siteData as D } from './data.js';
 const $ = (s, root = document) => root.querySelector(s);
 const escape = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-const ASSET_VERSION = '__ASSET_VERSION__';
-const asset = url => `${url}?v=${ASSET_VERSION}`;
 const IMAGE_WIDTHS = [640, 960, 1376];
 const SIZES_FULL = '(max-width: 1440px) 90vw, 1296px';
 const SIZES_OWL = '(max-width: 900px) calc(100vw - 40px), 470px';
-const srcset = (key, ext) => IMAGE_WIDTHS.map(w => `${asset(`assets/images/${key}-${w}.${ext}`)} ${w}w`).join(', ');
+const srcset = (key, ext) => IMAGE_WIDTHS.map(w => `assets/images/${key}-${w}.${ext} ${w}w`).join(', ');
 const picture = (key, alt, sizes, { priority = false } = {}) =>
   `<picture><source type="image/avif" srcset="${srcset(key, 'avif')}" sizes="${sizes}">`
   + `<source type="image/webp" srcset="${srcset(key, 'webp')}" sizes="${sizes}">`
-  + `<img src="${asset(`assets/images/${key}-1376.jpg`)}" srcset="${srcset(key, 'jpg')}" sizes="${sizes}" alt="${escape(alt)}" width="1376" height="768"${priority ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"></picture>`;
+  + `<img src="assets/images/${key}-1376.jpg" srcset="${srcset(key, 'jpg')}" sizes="${sizes}" alt="${escape(alt)}" width="1376" height="768"${priority ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"></picture>`;
 
 /* ---------- Статические блоки контента ---------- */
 
@@ -147,7 +145,7 @@ document.addEventListener('click', e => {
     if (!AUDIO_KEY.test(key)) return;
     stopAudio();
     // Аудио создаётся только по нажатию пользователя и сразу загружается.
-    audio = new Audio(asset(`assets/audio/${key}.mp3`));
+    audio = new Audio(`assets/audio/${key}.mp3`);
     playing = b;
     b.classList.add('playing');
     b.textContent = '⏸ Остановить';
