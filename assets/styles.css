@@ -1,0 +1,365 @@
+/* Шрифты: subset latin + cyrillic, font-display: swap */
+
+@font-face {
+  font-family: "Unbounded";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/unbounded-700-cyrillic.woff2") format("woff2");
+  unicode-range: U+0400-04FF,U+2000-206F;
+}
+
+@font-face {
+  font-family: "Unbounded";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/unbounded-700-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF;
+}
+
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/manrope-400-cyrillic.woff2") format("woff2");
+  unicode-range: U+0400-04FF,U+2000-206F;
+}
+
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/manrope-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF;
+}
+
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("fonts/manrope-600-cyrillic.woff2") format("woff2");
+  unicode-range: U+0400-04FF,U+2000-206F;
+}
+
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("fonts/manrope-600-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF;
+}
+
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/manrope-700-cyrillic.woff2") format("woff2");
+  unicode-range: U+0400-04FF,U+2000-206F;
+}
+
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/manrope-700-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF;
+}
+
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("fonts/manrope-800-cyrillic.woff2") format("woff2");
+  unicode-range: U+0400-04FF,U+2000-206F;
+}
+
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("fonts/manrope-800-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/jetbrains-mono-400-cyrillic.woff2") format("woff2");
+  unicode-range: U+0400-04FF,U+2000-206F;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/jetbrains-mono-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/jetbrains-mono-700-cyrillic.woff2") format("woff2");
+  unicode-range: U+0400-04FF,U+2000-206F;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/jetbrains-mono-700-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF;
+}
+
+/* Сказочный атлас: бумага, чернила и спокойные золотые детали. */
+:root {
+  color-scheme: light;
+  --paper: #f8f5ed;
+  --ink: #20344b;
+  --muted: #536577;
+  --gold: #aa7a31;
+  --line: #d8d3c6;
+  --font-display: "Unbounded", "Manrope", sans-serif;
+  --font-text: "Manrope", "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; min-height: 100%; background: var(--paper); color: var(--ink); }
+body { font-family: var(--font-text); overflow: hidden; }
+h1, h2, h3, p, figure { margin: 0; }
+button { font: inherit; color: inherit; }
+button:focus-visible { outline: 3px solid #567ca0; outline-offset: 3px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.14; letter-spacing: -.035em; overflow-wrap: normal; }
+h2 { font-size: clamp(30px, 3.5vw, 48px); }
+.eyebrow { margin-bottom: 10px; color: #805e28; font: 700 12px var(--font-mono); letter-spacing: .11em; text-transform: uppercase; }
+
+/* Тихая навигация, доступная с клавиатуры и для учителя. */
+.top { position: fixed; inset: 0 0 auto; z-index: 20; height: 58px; display: flex; align-items: center; justify-content: space-between; padding: 0 clamp(20px, 4vw, 56px); background: #f8f5edf5; border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; font: 700 13px var(--font-display); }
+.brand-mark { width: 9px; height: 9px; border-radius: 50%; background: var(--gold); }
+.dots { display: flex; gap: 11px; align-items: center; }
+.dot { width: 9px; height: 9px; border: 0; padding: 0; border-radius: 50%; background: #b9c2c4; cursor: pointer; }
+.dot.active { background: #a57630; transform: scale(1.25); }
+.progress { position: fixed; top: 58px; left: 0; right: 0; z-index: 21; height: 4px; display: flex; gap: 2px; }
+.progress-seg { position: relative; flex: 1; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.progress-seg::before { content: ""; position: absolute; inset: -9px 0; }
+.progress-seg i { display: block; height: 100%; background: #dfe2de; transition: background .2s; }
+.progress-seg:hover i { background: #b9c2c4; }
+.progress-seg.done i { background: #9db0b2; }
+.progress-seg.now i { background: #b68b48; }
+.progress-seg:hover::after, .progress-seg:focus-visible::after { content: attr(data-title); position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%); background: #20344b; color: #fffefa; padding: 6px 11px; border-radius: 8px; font: 700 11px var(--font-text); letter-spacing: .02em; white-space: nowrap; pointer-events: none; z-index: 30; box-shadow: 0 6px 18px #20344b40; }
+.progress-seg:first-child:hover::after, .progress-seg:first-child:focus-visible::after { left: 0; transform: none; }
+.progress-seg:last-child:hover::after, .progress-seg:last-child:focus-visible::after { left: auto; right: 0; transform: none; }
+.progress-seg:focus-visible { outline: 2px solid #567ca0; outline-offset: 2px; }
+.controls { position: fixed; inset: auto 0 0; z-index: 20; height: 72px; display: flex; justify-content: center; align-items: center; gap: 12px; background: #f8f5edf5; border-top: 1px solid var(--line); }
+.control { width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #aebbbd; border-radius: 50%; background: #fffefa; cursor: pointer; }
+.control:hover { background: #e8eee9; }
+.control:disabled { opacity: .35; cursor: default; }
+.control svg { width: 21px; height: 21px; }
+.counter { min-width: 68px; text-align: center; font: 700 13px var(--font-mono); }
+.toolbar-divider { width: 1px; height: 26px; background: var(--line); }
+
+main { height: 100svh; max-width: 1440px; margin: auto; padding: 76px clamp(20px, 5vw, 72px) 88px; overflow-y: auto; scrollbar-width: thin; }
+.slide { display: none; position: relative; min-height: calc(100svh - 164px); }
+.slide.active { display: flex; flex-direction: column; justify-content: center; }
+
+/* Кнопка озвучки */
+.voice-btn { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; padding: 9px 16px; border: 1px solid #aebbbd; border-radius: 999px; background: #fffefa; color: var(--ink); font-size: 14px; font-weight: 800; cursor: pointer; transition: background .16s, border-color .16s; }
+.voice-btn:hover { background: #f0e3c7; border-color: var(--gold); }
+.voice-btn.playing { background: #20344b; border-color: #20344b; color: #fffefa; }
+.fest-heading .voice-btn, .cover-heading .voice-btn { margin-top: 14px; }
+.discovery .voice-btn { margin-top: 22px; }
+.recap-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.recap-actions .voice-btn { margin-top: 0; }
+
+/* Обложка */
+.cover-card, .festival-layout, .recap-layout { width: 100%; }
+.cover-card { display: flex; flex-direction: column; gap: 14px; }
+.cover-copy { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: end; }
+.cover-heading { min-width: 0; }
+.cover-label { margin-bottom: 10px; color: #805e28; font: 700 12px var(--font-mono); letter-spacing: .11em; text-transform: uppercase; }
+.cover-title { font-size: clamp(32px, 4.1vw, 58px); }
+.cover-title span { color: #a57630; }
+.cover-art, .fest-visual, .recap-visual { position: relative; width: 100%; overflow: hidden; border-radius: 16px; background: #e7e4d9; }
+.cover-art img, .fest-visual img, .recap-visual img { display: block; width: 100%; height: clamp(250px, 45vh, 520px); object-fit: cover; object-position: center; }
+.cover-age { color: var(--muted); font-size: 14px; font-weight: 600; text-align: right; }
+
+/* Точное определение (слайд 2) */
+.def-layout { width: 100%; display: flex; flex-direction: column; gap: clamp(16px, 2.2vw, 26px); }
+.def-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px 24px; }
+.def-origin { padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px; background: #fffefa; color: #805e28; font: 700 12px var(--font-mono); }
+.def-card { padding: clamp(20px, 2.5vw, 30px) clamp(22px, 3vw, 36px); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 18px; background: #fffefa; }
+.def-lead { font-size: clamp(19px, 2vw, 26px); font-weight: 700; line-height: 1.4; color: var(--ink); }
+.def-lead strong { color: #805e28; font-weight: 800; }
+.def-detail { margin-top: 12px; max-width: 960px; color: var(--muted); font-size: clamp(15px, 1.4vw, 19px); font-weight: 600; line-height: 1.48; }
+.def-signs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.8vw, 20px); }
+.def-sign { min-width: 0; padding: clamp(16px, 1.9vw, 22px); border: 1px solid var(--line); border-radius: 16px; background: #fffefa; display: flex; flex-direction: column; gap: 10px; }
+.def-sign-head { display: flex; align-items: center; gap: 12px; }
+.def-sign-icon { width: 38px; height: 38px; flex: none; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; background: var(--sign-bg, #f0e8d7); color: var(--sign-fg, #805e28); }
+.def-sign-icon svg { width: 20px; height: 20px; }
+.def-sign h3 { font-size: clamp(15px, 1.25vw, 18px); line-height: 1.22; letter-spacing: -.02em; }
+.def-sign p { color: var(--muted); font-size: clamp(14px, 1.15vw, 16px); font-weight: 600; line-height: 1.42; }
+
+/* Знакомство — три истории и один вопрос. */
+.discovery { width: 100%; }
+.discovery h2 { max-width: 950px; }
+.discovery-scenes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 2vw, 26px); margin-top: clamp(20px, 3vw, 36px); }
+.discovery-scenes figure { min-width: 0; }
+.discovery-scenes img { display: block; width: 100%; aspect-ratio: 1.18; object-fit: cover; border-radius: 14px; }
+.discovery-scenes figcaption { margin-top: 11px; font: 700 clamp(16px, 1.6vw, 21px) var(--font-display); }
+.discovery-answer { margin-top: clamp(22px, 3vw, 35px); color: #805e28; font-size: clamp(19px, 2vw, 26px); font-weight: 800; }
+
+/* Истории достопримечательностей — один образ и одна мысль. */
+.festival-layout { display: flex; flex-direction: column; gap: 18px; }
+.fest-copy { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(24px, 4vw, 56px); align-items: end; }
+.fest-heading { min-width: 0; }
+.fest-country { margin-bottom: 10px; color: #805e28; font: 700 12px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+.fest-name { font-size: clamp(30px, 3.5vw, 48px); }
+.fest-hook { padding-bottom: 3px; color: var(--muted); font-size: clamp(19px, 2vw, 26px); font-weight: 700; line-height: 1.38; }
+.fest-visual img { height: clamp(250px, 49vh, 560px); }
+
+/* Тема достопримечательности: цвет именно этого места */
+.festival-layout { --fest: var(--gold); --fest-soft: #f0e3c7; }
+.fest-visual { box-shadow: 0 0 0 4px var(--fest-soft), 0 26px 56px -22px var(--fest); }
+.fest-name { display: inline; background-image: linear-gradient(transparent 56%, var(--fest-soft) 56%, var(--fest-soft) 93%, transparent 93%); box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 0 .14em; margin-left: -.14em; }
+.fest-stamp { position: absolute; top: 14px; right: 14px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9px 14px 8px; border: 2px dashed var(--fest); border-radius: 16px; background: #fffdf6ee; color: var(--ink); font: 800 clamp(13px, 1.4vw, 17px) var(--font-mono); letter-spacing: .16em; text-transform: uppercase; transform: rotate(-8deg); box-shadow: 0 8px 18px #20344b2e; max-width: 44%; text-align: center; }
+.fest-stamp-label { font-size: 8.5px; font-weight: 700; letter-spacing: .2em; color: var(--muted); }
+.fest-wow { display: flex; align-items: center; gap: 14px; padding: 11px 16px; border: 1px solid var(--line); border-left: 5px solid var(--fest); border-radius: 14px; background: var(--fest-soft); }
+.fest-wow-tag { flex: none; padding: 6px 11px; border-radius: 8px; background: #20344b; color: #fffefa; font: 800 11px var(--font-mono); letter-spacing: .18em; text-transform: uppercase; }
+.fest-wow-text { color: var(--ink); font: 700 clamp(16px, 2.05vw, 24px)/1.18 var(--font-display); letter-spacing: -.015em; }
+
+/* Викторина */
+.quiz-layout { width: 100%; display: flex; flex-direction: column; gap: clamp(16px, 2.2vw, 26px); }
+.quiz-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px 24px; }
+.quiz-stars { display: flex; align-items: center; gap: 10px; padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px; background: #fffefa; color: #805e28; font: 700 13px var(--font-mono); }
+.quiz-stars-value { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 50%; background: var(--gold); color: #fffefa; font-size: 15px; font-weight: 800; }
+.quiz-body { display: grid; grid-template-columns: minmax(0, .38fr) minmax(0, 1fr); gap: clamp(18px, 3vw, 36px); align-items: start; }
+.quiz-visual { position: relative; width: 100%; overflow: hidden; border-radius: 16px; background: #e7e4d9; box-shadow: 0 0 0 4px #f0e3c7, 0 26px 56px -22px #aa7a31; }
+.quiz-visual img { display: block; width: 100%; height: clamp(220px, 42vh, 460px); object-fit: cover; }
+.quiz-questions { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.quiz-question { padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: #fffefa; }
+.quiz-question-text { font-size: clamp(16px, 1.7vw, 20px); font-weight: 800; line-height: 1.35; }
+.quiz-answers { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.quiz-answer { padding: 11px 14px; border: 1px solid #bec9c7; border-radius: 12px; background: #fffefa; color: var(--ink); font-size: 15px; font-weight: 700; text-align: left; cursor: pointer; transition: background .16s, border-color .16s; }
+.quiz-answer:hover:not(:disabled) { background: #f0e3c7; border-color: var(--gold); }
+.quiz-answer:disabled { cursor: default; opacity: .7; }
+.quiz-answer.correct { background: #D3F2E3; border-color: #117A4B; opacity: 1; }
+.quiz-answer.wrong { background: #FFD9D6; border-color: #B42318; opacity: 1; }
+.quiz-feedback { min-height: 1.4em; margin-top: 10px; font-size: 14px; font-weight: 700; }
+.quiz-feedback.good { color: #117A4B; }
+.quiz-feedback.bad { color: #B42318; }
+.quiz-result { padding: 18px; border: 1px solid var(--gold); border-radius: 16px; background: #f0e3c7; text-align: center; }
+.quiz-result-text { font-size: clamp(17px, 2vw, 22px); font-weight: 800; line-height: 1.4; }
+.quiz-replay { margin-top: 14px; padding: 10px 18px; border: 1px solid #aebbbd; border-radius: 999px; background: #fffefa; font-weight: 800; cursor: pointer; }
+.quiz-replay:hover { background: #f0e3c7; border-color: var(--gold); }
+
+/* Вход слайда и картинки */
+.slide.active { animation: slideIn .5s cubic-bezier(.2,.75,.3,1) both; }
+@keyframes slideIn { from { opacity: 0; transform: translateY(20px); } }
+.cover-art img, .recap-visual img { animation: imgIn .7s .05s ease both, objDrift 16s .9s ease-in-out infinite alternate; }
+.fest-visual img, .discovery-scenes img { animation: imgIn .7s .05s ease both; }
+@keyframes imgIn { from { opacity: 0; transform: scale(1.07); } }
+@keyframes objDrift { from { object-position: center 32%; } to { object-position: center 68%; } }
+
+/* Конфетти в финале */
+.confetti-canvas { position: fixed; inset: 0; z-index: 55; pointer-events: none; }
+
+/* Бегущая строка афиши на обложке */
+.marquee { overflow: hidden; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 7px 0; }
+.marquee-track { display: inline-block; white-space: nowrap; font: 700 11px var(--font-mono); letter-spacing: .22em; text-transform: uppercase; color: #805e28; animation: marqueeMove 46s linear infinite; }
+@keyframes marqueeMove { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* Финал */
+.recap-layout { display: flex; flex-direction: column; gap: 14px; }
+.recap-heading { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 30px; align-items: end; }
+.recap-heading h2 { font-size: clamp(28px, 3vw, 42px); }
+.recap-question { color: var(--muted); font-size: clamp(19px, 2vw, 25px); font-weight: 700; line-height: 1.35; }
+.recap-visual img { height: clamp(220px, 37vh, 420px); }
+.restart-btn { align-self: flex-start; padding: 8px 0; border: 0; background: none; color: #805e28; font-weight: 800; cursor: pointer; }
+.restart-btn:hover { text-decoration: underline; }
+
+/* Вопрос для класса */
+.pause-cloud { position: fixed; right: 24px; bottom: 86px; z-index: 30; max-width: 340px; padding: 18px 20px; border: 1px solid #c7c3b8; border-radius: 16px; background: #fffefa; box-shadow: 0 8px 24px #20344b22; }
+.pause-cloud b { display: block; color: #805e28; font: 700 12px var(--font-mono); text-transform: uppercase; }
+.pause-cloud p { margin-top: 8px; font-size: 19px; line-height: 1.4; font-weight: 700; }
+.pause-cloud .flower { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.pause-cloud .flower svg { width: 24px; height: 24px; }
+.pause-cloud .skip { margin-top: 10px; padding: 7px 12px; border: 1px solid #aebbbd; border-radius: 999px; background: #fffefa; cursor: pointer; }
+
+.mono-note { color: var(--muted); font: 12px var(--font-mono); }
+
+@media (max-width: 900px) {
+  .dots { display: none; }
+  .cover-copy, .fest-copy, .recap-heading, .quiz-body { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .def-signs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fest-hook { padding: 0; }
+  .cover-art img, .fest-visual img, .recap-visual img { height: auto; aspect-ratio: 16 / 9; }
+  .quiz-visual img { height: auto; aspect-ratio: 16 / 9; }
+}
+@media (max-width: 520px) {
+  main { padding-left: 18px; padding-right: 18px; }
+  .def-signs { grid-template-columns: minmax(0, 1fr); }
+  .def-origin { font-size: 11px; }
+  .discovery-scenes { gap: 9px; }
+  .discovery-scenes img { aspect-ratio: .85; }
+  .discovery-scenes figcaption { font-size: 13px; overflow-wrap: normal; }
+  .pause-cloud { left: 18px; right: 18px; max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; } }
+.source-note {margin-top:24px;padding:12px 0;color:var(--muted);font-size:12px;line-height:1.6}.source-note a{color:inherit}.illustration-note{padding:10px;font-size:12px;color:var(--muted)}
+
+/* Все изображения целиком в пределах блока, без обрезки, искажений и эффектов. */
+.slide.active { animation: none; }
+img, .slide img, .slide.active img {
+  object-fit: contain;
+  object-position: center;
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+  filter: none !important;
+  box-shadow: none !important;
+  opacity: 1;
+}
+.cover-art, .fest-visual, .recap-visual, .quiz-visual {
+  box-shadow: none;
+  background: transparent;
+  border-radius: 0;
+}
+.discovery-scenes img { border-radius: 0; }
+.photo-credit { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.photo-credit a { color: inherit; }
+
+/* Единый горизонтальный формат иллюстраций. */
+.slide img { aspect-ratio: 16 / 9; }
+.discovery-scenes img, .quiz-visual img { aspect-ratio: 16 / 9; height: auto; }
+
+/* Переносы только между словами, без разрыва букв и автоматических дефисов. */
+body { overflow-wrap: normal; word-break: normal; hyphens: none; }
+h1, h2, h3, p, figcaption, button {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}
+@media (min-width: 901px) and (max-width: 1100px) {
+  .fest-copy { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+}
+.def-header > div, .quiz-header > div, .recap-heading > div {
+  min-width: 0;
+  max-width: 100%;
+}
