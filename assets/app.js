@@ -1,0 +1,256 @@
+/* Приложение презентации «Нижний Новгород — путешествие для детей».
+   Разметка отрисовывает данные из assets/data.js; изображения и аудио —
+   отдельные оптимизированные файлы, которые загружаются по необходимости. */
+import { siteData as D } from './data.js';
+
+const $ = (s, root = document) => root.querySelector(s);
+const escape = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const IMAGE_WIDTHS = [640, 960, 1376];
+const SIZES_FULL = '(max-width: 1440px) calc(100vw - clamp(40px, 10vw, 144px)), 1296px';
+const SIZES_OWL = '(max-width: 900px) calc(100vw - clamp(40px, 10vw, 144px)), 470px';
+const srcset = (key, ext) => IMAGE_WIDTHS.map(w => `assets/images/${key}-${w}.${ext} ${w}w`).join(', ');
+const picture = (key, alt, sizes, { priority = false } = {}) =>
+  `<picture><source type="image/avif" srcset="${srcset(key, 'avif')}" sizes="${sizes}">`
+  + `<source type="image/webp" srcset="${srcset(key, 'webp')}" sizes="${sizes}">`
+  + `<img src="assets/images/${key}-1376.jpg" srcset="${srcset(key, 'jpg')}" sizes="${sizes}" alt="${escape(alt)}" width="1376" height="768"${priority ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"></picture>`;
+
+/* ---------- Статические блоки контента ---------- */
+
+$('#defRoot').innerHTML = `<div class="def-header"><div><p class="eyebrow">${D.definitionEyebrow}</p><h2>${D.definitionTitle}</h2></div><p class="def-origin">${D.definitionOrigin}</p></div><div class="def-card"><p class="def-lead">${D.definition}</p><p class="def-detail">${D.definitionDetail}</p></div><div class="def-signs">${D.signs.map((s, i) => `<article class="def-sign"><div class="def-sign-head"><span class="def-sign-icon" style="--sign-bg:${s.colorSoft};--sign-fg:${s.color}">${['⌛', '✦', '?', '♡'][i]}</span><h3>${s.title}</h3></div><p>${s.text}</p></article>`).join('')}</div>`;
+
+$('#marqueeTrack').textContent = Array(4).fill(D.sights.map(s => s.name).join('  ✦  ') + '  ✦  ').join('');
+
+/* ---------- Ленивое создание слайдов достопримечательностей и викторины ---------- */
+
+const deck = $('#deck');
+const quizSection = $('#s-quiz');
+const slidesMeta = [
+  { title: $('#s-poster').dataset.title, el: $('#s-poster') },
+  { title: $('#s-definition').dataset.title, el: $('#s-definition') },
+  { title: $('#s-word').dataset.title, el: $('#s-word') },
+  ...D.sights.map(sight => ({ title: sight.name, sight })),
+  { title: quizSection.dataset.title, el: quizSection, isQuiz: true },
+  { title: $('#s-recap').dataset.title, el: $('#s-recap') },
+];
+const slidesCount = slidesMeta.length;
+
+function createSightSection(meta, index) {
+  const s = meta.sight;
+  const section = document.createElement('section');
+  section.className = 'slide';
+  section.id = 's-' + s.id;
+  section.dataset.title = s.name;
+  section.setAttribute('aria-hidden', 'true');
+  section.innerHTML = `<div class="festival-layout" style="--fest:${s.color};--fest-soft:${s.colorSoft}"><div class="fest-copy"><div class="fest-heading"><p class="fest-country">Нижний Новгород · ${s.kind}</p><h2 class="fest-name">${s.name}</h2>${s.audio ? `<div><button class="voice-btn" type="button" data-audio="${s.audio}" aria-pressed="false">🔊 Слушать</button></div>` : ''}</div><p class="fest-hook">${s.hook}</p></div><figure class="fest-visual">${picture(s.image, s.alt, SIZES_FULL)}<figcaption class="fest-stamp"><span class="fest-stamp-label">Исследуем город</span>${s.stamp}</figcaption></figure><div class="fest-wow"><span class="fest-wow-tag">ВАУ!</span><p class="fest-wow-text">${s.wow}</p></div></div>`;
+  let ref = quizSection;
+  for (let j = index + 1; j < slidesMeta.length; j++) {
+    if (slidesMeta[j].el) { ref = slidesMeta[j].el; break; }
+  }
+  ref.before(section);
+  meta.el = section;
+}
+
+let quizRendered = false;
+function ensureSlide(i) {
+  if (i < 0 || i >= slidesCount) return;
+  const meta = slidesMeta[i];
+  if (!meta.el) createSightSection(meta, i);
+  if (meta.isQuiz && !quizRendered) renderQuiz();
+}
+
+/* ---------- Викторина ---------- */
+
+let answered = 0, score = 0;
+function renderQuiz() {
+  answered = score = 0;
+  quizRendered = true;
+  $('#quizRoot').innerHTML = `<div class="quiz-header"><div><p class="eyebrow">${D.quiz.eyebrow}</p><h2>Викторина</h2><button class="voice-btn" type="button" data-audio="${D.quiz.audio}" aria-pressed="false">🔊 Слушать</button></div><div class="quiz-stars">Звёздочки <span class="quiz-stars-value" id="stars">0</span> / 4</div></div><div class="quiz-body"><figure class="quiz-visual">${picture('owl', 'Сказочная сова приглашает вспомнить Нижний Новгород', SIZES_OWL)}</figure><div class="quiz-questions">${D.quiz.questions.map((q, i) => `<article class="quiz-question"><p class="quiz-question-text">${i + 1}. ${q.text}</p><div class="quiz-answers">${q.answers.map((a, j) => `<button class="quiz-answer" type="button" data-q="${i}" data-a="${j}">${a}</button>`).join('')}</div><p class="quiz-feedback" aria-live="polite"></p></article>`).join('')}<div class="quiz-result" id="quizResult" hidden><p class="quiz-result-text"></p><button class="quiz-replay" type="button">Попробовать снова ↺</button></div></div></div>`;
+  scheduleFit();
+}
+
+/* ---------- Навигация ---------- */
+
+const dotsNav = $('#dots');
+const progressNav = $('#progress');
+slidesMeta.forEach((meta, i) => {
+  for (const target of ['dots', 'progress']) {
+    const b = document.createElement('button');
+    b.className = target === 'dots' ? 'dot' : 'progress-seg';
+    b.type = 'button';
+    b.setAttribute('aria-label', meta.title);
+    b.dataset.title = meta.title;
+    b.innerHTML = target === 'progress' ? '<i></i>' : '';
+    b.addEventListener('click', () => go(i));
+    $('#' + target).append(b);
+  }
+});
+
+let current = 0, audio = null, playing = null;
+
+function stopAudio() {
+  if (audio) audio.pause();
+  if (playing) {
+    playing.classList.remove('playing');
+    playing.textContent = '🔊 Слушать';
+    playing.setAttribute('aria-pressed', 'false');
+  }
+  audio = playing = null;
+}
+
+function go(n) {
+  if (n < 0 || n >= slidesCount) return;
+  stopAudio();
+  for (let i = n - 1; i <= n + 1; i++) ensureSlide(i);
+  current = n;
+  slidesMeta.forEach((meta, i) => {
+    if (!meta.el) return;
+    meta.el.classList.toggle('active', i === current);
+    meta.el.setAttribute('aria-hidden', String(i !== current));
+  });
+  [...dotsNav.children].forEach((b, i) => {
+    b.classList.toggle('active', i === current);
+    b.setAttribute('aria-current', i === current ? 'step' : 'false');
+  });
+  [...progressNav.children].forEach((b, i) => {
+    b.classList.toggle('done', i < current);
+    b.classList.toggle('now', i === current);
+  });
+  $('#counter').textContent = `${current + 1} / ${slidesCount}`;
+  $('#previousSlide').disabled = current === 0;
+  $('#nextSlide').disabled = current === slidesCount - 1;
+  deck.scrollTop = 0;
+  $('#pauseCloud').hidden = true;
+  if (current === slidesCount - 1) confetti();
+  scheduleFit();
+}
+
+$('#previousSlide').addEventListener('click', () => go(current - 1));
+$('#nextSlide').addEventListener('click', () => go(current + 1));
+$('#restartBtn').addEventListener('click', () => { renderQuiz(); go(0); });
+$('#fullscreenBtn').addEventListener('click', () => {
+  if (document.fullscreenElement) document.exitFullscreen?.();
+  else document.documentElement.requestFullscreen?.().catch(() => {});
+});
+$('#pauseSkip').addEventListener('click', () => { $('#pauseCloud').hidden = true; });
+
+/* ---------- Делегированные клики: озвучка по требованию, ответы викторины ---------- */
+
+const AUDIO_KEY = /^[a-z0-9-]+$/;
+document.addEventListener('click', e => {
+  const b = e.target.closest('.voice-btn');
+  if (b) {
+    if (playing === b) { stopAudio(); return; }
+    const key = b.dataset.audio || '';
+    if (!AUDIO_KEY.test(key)) return;
+    stopAudio();
+    // Аудио создаётся только по нажатию пользователя и сразу загружается.
+    audio = new Audio(`assets/audio/${key}.mp3`);
+    playing = b;
+    b.classList.add('playing');
+    b.textContent = '⏸ Остановить';
+    b.setAttribute('aria-pressed', 'true');
+    audio.addEventListener('ended', stopAudio, { once: true });
+    audio.addEventListener('error', () => { stopAudio(); b.textContent = 'Повторить озвучку'; }, { once: true });
+    const playResult = audio.play();
+    if (playResult && typeof playResult.catch === 'function') {
+      playResult.catch(() => { stopAudio(); b.textContent = 'Повторить озвучку'; });
+    }
+    return;
+  }
+  const a = e.target.closest('.quiz-answer');
+  if (a && !a.disabled) {
+    const q = D.quiz.questions[+a.dataset.q];
+    const box = a.closest('.quiz-question');
+    const correct = +a.dataset.a === q.correct;
+    box.querySelectorAll('button').forEach((btn, i) => {
+      btn.disabled = true;
+      if (i === q.correct) btn.classList.add('correct');
+    });
+    if (!correct) a.classList.add('wrong'); else score++;
+    answered++;
+    const f = box.querySelector('.quiz-feedback');
+    f.textContent = correct ? 'Верно! +1 звёздочка' : 'Правильный ответ: ' + q.answers[q.correct];
+    f.classList.add(correct ? 'good' : 'bad');
+    $('#stars').textContent = score;
+    if (answered === D.quiz.questions.length) {
+      $('#quizResult').hidden = false;
+      $('#quizResult p').textContent = D.quiz.results[score];
+      if (score === D.quiz.questions.length) confetti();
+      scheduleFit();
+    }
+    return;
+  }
+  if (e.target.closest('.quiz-replay')) { stopAudio(); renderQuiz(); }
+});
+
+document.addEventListener('keydown', e => {
+  if (/INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); go(current + 1); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(current - 1); }
+  if (e.key === 'Home') go(0);
+  if (e.key === 'End') go(slidesCount - 1);
+  if (e.key.toLowerCase() === 'f') $('#fullscreenBtn').click();
+});
+
+let touchX = 0, touchY = 0;
+deck.addEventListener('touchstart', e => { touchX = e.changedTouches[0].clientX; touchY = e.changedTouches[0].clientY; }, { passive: true });
+deck.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
+  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) go(current + (dx < 0 ? 1 : -1));
+}, { passive: true });
+
+/* ---------- Конфетти в финале ---------- */
+
+function confetti() {
+  if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = document.createElement('canvas');
+  c.className = 'confetti-canvas';
+  document.body.append(c);
+  c.width = innerWidth;
+  c.height = innerHeight;
+  const ctx = c.getContext('2d');
+  if (!ctx) { c.remove(); return; }
+  const p = Array.from({ length: 90 }, () => ({ x: Math.random() * c.width, y: -Math.random() * c.height, v: 2 + Math.random() * 4, color: ['#aa7a31', '#567ca0', '#22b573', '#f1453d'][Math.random() * 4 | 0] }));
+  let t = 0;
+  function frame() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    p.forEach(o => { o.y += o.v; o.x += Math.sin(t / 30); ctx.fillStyle = o.color; ctx.fillRect(o.x, o.y, 6, 10); });
+    if (t++ < 220) requestAnimationFrame(frame); else c.remove();
+  }
+  frame();
+}
+
+/* ---------- Подгонка заголовков: rAF + явные события вместо MutationObserver ---------- */
+
+// Уменьшаем только слишком крупные заголовки: самое длинное слово должно помещаться целиком.
+function fitHeadings() {
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  document.querySelectorAll('.slide.active h1, .slide.active h2, .slide.active h3').forEach(h => {
+    h.style.removeProperty('font-size');
+    const st = getComputedStyle(h);
+    const parent = h.parentElement;
+    const available = parent.clientWidth - parseFloat(getComputedStyle(parent).paddingLeft || 0) - parseFloat(getComputedStyle(parent).paddingRight || 0) - 12;
+    if (available <= 0) return;
+    const original = parseFloat(st.fontSize);
+    ctx.font = `${st.fontWeight} ${original}px ${st.fontFamily}`;
+    const spacing = parseFloat(st.letterSpacing) || 0;
+    const longest = Math.max(...h.textContent.split(/\s+/).filter(Boolean).map(w => ctx.measureText(w).width + spacing * (w.length - 1)));
+    if (longest > available) h.style.fontSize = `${Math.floor(original * available / longest)}px`;
+  });
+}
+
+let fitFrame = 0;
+function scheduleFit() {
+  cancelAnimationFrame(fitFrame);
+  fitFrame = requestAnimationFrame(fitHeadings);
+}
+
+window.addEventListener('resize', scheduleFit);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleFit);
+
+/* ---------- Старт ---------- */
+
+go(0);
