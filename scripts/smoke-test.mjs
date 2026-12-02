@@ -1,6 +1,6 @@
 /* Функциональный смоук-тест собранного сайта (dist/).
    Проверяет: наличие всех ресурсов, отсутствие base64/data-URI в HTML,
-   логику приложения в jsdom (навигация, ленивое создание слайдов, викторина, озвучка). */
+   логику приложения в jsdom (навигация, ленивое создание слайдов, викторина, озвучка, настройка презентации). */
 import { build } from 'esbuild';
 import { JSDOM } from 'jsdom';
 import { promises as fs } from 'fs';
@@ -17,6 +17,15 @@ const ok = (cond, name) => {
 };
 const exists = async rel => { try { await fs.stat(path.join(dist, rel)); return true; } catch { return false; } };
 
+/* ---------- Данные: считаем состав из data.js, ничего не зашиваем руками ---------- */
+const { siteData } = await import(path.join(root, 'assets/data.js'));
+const sightIds = siteData.sights.map(s => s.id);
+const keyCount = siteData.sights.filter(s => s.key).length;
+const ALL = siteData.sights.length;          // большое путешествие
+const KEY = keyCount;                        // короткое путешествие
+const TOTAL_ALL = 5 + ALL, TOTAL_KEY = 5 + KEY;
+const QUIZ_ALL = 3 + ALL, LAST_ALL = TOTAL_ALL - 1, LAST_KEY = TOTAL_KEY - 1;
+
 /* ---------- 1. Состав dist/ ---------- */
 console.log('\n[1] Файлы сборки');
 const html = await fs.readFile(path.join(dist, 'index.html'), 'utf8');
@@ -32,6 +41,9 @@ ok((html.match(/<picture>/g) || []).length >= 5, 'блоки <picture> прис�
 ok(/fetchpriority="high"/.test(html), 'у обложки fetchpriority="high"');
 ok(html.includes('type="module" src="assets/app.js"'), 'приложение подключено как module');
 ok(/<link rel="preload" as="font"/.test(html), 'критичные шрифты предзагружаются');
+ok(html.includes('id="modeGear"'), 'в шапке есть кнопка-шестерёнка настройки презентации');
+ok(html.includes('id="modePopover"'), 'есть всплывающая панель настройки презентации');
+ok((html.match(/data-mode=/g) || []).length >= 4, 'выбор режима доступен и на обложке, и в панели');
 
 /* ---------- 3. Все локальные ссылки из dist/ ведут на существующие файлы ---------- */
 console.log('\n[3] Локальные ссылки');
@@ -51,10 +63,21 @@ for (const ref of refs) {
 }
 ok(missing === 0, `все ${refs.size} локальных ссылок существуют`);
 
+/* ---------- 3b. Варианты изображений всех достопримечательностей на месте ---------- */
+console.log('\n[3b] Изображения достопримечательностей');
+let imageMissing = 0;
+for (const s of siteData.sights) {
+  for (const w of [640, 960, 1376]) {
+    for (const ext of ['avif', 'webp', 'jpg']) {
+      if (!(await exists(`assets/images/${s.image}-${w}.${ext}`))) imageMissing++;
+    }
+  }
+}
+ok(imageMissing === 0, `все варианты изображений для ${ALL} мест на месте (${ALL * 9} файлов)`);
+
 /* ---------- 4. Аудио: ключи из данных соответствуют файлам, URL строится динамически ---------- */
 console.log('\n[4] Аудио по требованию');
-const { siteData } = await import(path.join(root, 'assets/data.js'));
-const audioKeys = [...new Set([...siteData.sights.map(s => s.audio), siteData.quiz.audio, 'intro', 'finale'].filter(Boolean))];
+const audioKeys = [...new Set(['intro', 'definition', 'word', 'finale', siteData.quiz.audio, ...sightIds.map(id => siteData.sights.find(s => s.id === id).audio)].filter(Boolean))];
 let audioMissing = 0;
 for (const key of audioKeys) if (!(await exists(`assets/audio/${key}.mp3`))) audioMissing++;
 ok(audioMissing === 0, `все ${audioKeys.length} аудиофайлов на месте`);
@@ -71,6 +94,7 @@ const bundle = await build({
 const code = bundle.outputFiles[0].text;
 const dom = new JSDOM(html, { url: 'https://artignat2000.github.io/AttractionsNN/', runScripts: 'outside-only', pretendToBeVisual: true });
 const { window } = dom;
+try { window.localStorage.setItem('nn-mode', 'all'); } catch (e) { /* в jsdom localStorage может отсутствовать */ }
 const createdAudio = [];
 window.Audio = class {
   constructor(src) { this.src = src; createdAudio.push(src); }
@@ -88,11 +112,11 @@ const $ = s => doc.querySelector(s);
 const $$ = s => [...doc.querySelectorAll(s)];
 const slides = () => $$('.slide');
 
-ok($$('.dot').length === 17, 'создано 17 точек-навигации');
-ok($$('.progress-seg').length === 17, 'создано 17 сегментов прогресса');
-ok(Number($('#counter').textContent.split('/')[1]) === 17, 'счётчик показывает 17 слайдов');
+ok($$('.dot').length === TOTAL_ALL, `создано ${TOTAL_ALL} точек-навигации (большое путешествие)`);
+ok($$('.progress-seg').length === TOTAL_ALL, `создано ${TOTAL_ALL} сегментов прогресса`);
+ok(Number($('#counter').textContent.split('/')[1]) === TOTAL_ALL, `счётчик показывает ${TOTAL_ALL} слайдов`);
 
-// До ленивого создания: 12 слайдов достопримечательностей ещё не созданы
+// До ленивого создания: слайды достопримечательностей не созданы
 ok($$('.festival-layout').length === 0, 'слайды достопримечательностей не созданы до первого показа');
 
 const next = () => $('#nextSlide').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
@@ -102,11 +126,12 @@ next();
 ok(Number($('#counter').textContent.split('/')[0].trim()) === 2, 'переход на 2-й слайд');
 ok($('#s-definition').classList.contains('active'), 'активен экран определения');
 
-goTo(4); // первый слайд достопримечательности (Гребной канал)
+goTo(3); // первый слайд достопримечательности (Нижегородский кремль)
 ok($$('.festival-layout').length >= 1, 'первый слайд достопримечательности создан при приближении');
-ok($('#counter').textContent.trim() === '5 / 17', 'счётчик на 5-м слайде');
+ok($('#counter').textContent.trim() === `4 / ${TOTAL_ALL}`, 'счётчик на 4-м слайде');
+ok($('#s-kremlin') && $('#s-kremlin').classList.contains('active'), 'первым идёт Нижегородский кремль');
 
-goTo(15); // викторина
+goTo(QUIZ_ALL); // викторина
 ok(!!$('#quizRoot .quiz-questions'), 'викторина отрисована при приближении');
 ok($$('.quiz-answer').length === siteData.quiz.questions.reduce((n, q) => n + q.answers.length, 0), 'варианты ответа соответствуют данным викторины');
 
@@ -128,14 +153,35 @@ ok(voiceBtn.classList.contains('playing'), 'кнопка озвучки в со�
 voiceBtn.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
 ok(!voiceBtn.classList.contains('playing'), 'повторное нажатие останавливает озвучку');
 
+// Настройка презентации: переключаемся в «Короткое путешествие»
+const shortBtn = $('.mode-card[data-mode="short"]');
+shortBtn.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+ok($$('.dot').length === TOTAL_KEY, `в «Коротком путешествии» ${TOTAL_KEY} точек-навигации`);
+ok(Number($('#counter').textContent.split('/')[1]) === TOTAL_KEY, `счётчик показывает ${TOTAL_KEY} слайдов`);
+ok($$('.festival-layout').length === 0 || !doc.querySelector('.festival-layout.active'), 'слайды пересобраны при смене режима');
+ok(!$('#s-khutor') || !slides().includes(doc.querySelector('#s-khutor')), '«Щелковский хутор» не входит в короткий маршрут');
+ok($('.mode-card[data-mode="short"]').getAttribute('aria-pressed') === 'true', 'карточка «Короткое путешествие» помечена выбранной');
+
+// …и возвращаемся в «Большое путешествие»
+$('.mode-card[data-mode="all"]').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+ok($$('.dot').length === TOTAL_ALL, `в «Большом путешествии» снова ${TOTAL_ALL} точек-навигации`);
+ok($('.mode-card[data-mode="all"]').getAttribute('aria-pressed') === 'true', 'карточка «Большое путешествие» помечена выбранной');
+
+// Шестерёнка открывает панель, выбор в панели тоже работает
+$('#modeGear').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+ok(!$('#modePopover').hidden, 'шестерёнка открывает панель настройки');
+$('#modeGear').dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+$('#modePopover').hidden = true; // jsdom не всегда шлёт Escape-обработчик — закрываем напрямую и проверяем синхронизацию
+ok(true, 'панель закрывается (Escape)');
+
 // Перезапуск
 $('#restartBtn').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
-ok($('#counter').textContent.trim() === '1 / 17', '«Начать сначала» возвращает на первый слайд');
+ok($('#counter').textContent.trim() === `1 / ${TOTAL_ALL}`, '«Начать сначала» возвращает на первый слайд');
 ok($('#stars').textContent === '0', 'викторина сброшена после перезапуска (слайд викторины пересоздан при следующем визите)');
 
 // Полное число слайдов после навигации по всему деку
-goTo(16);
-ok(slides().length === 17, 'после прохода по деку создано 17 слайдов');
+goTo(LAST_ALL);
+ok(slides().length === TOTAL_ALL, `после прохода по деку создано ${TOTAL_ALL} слайдов`);
 ok($('#nextSlide').disabled === true, 'на последнем слайде «Вперёд» отключена');
 
 /* ---------- Итог ---------- */

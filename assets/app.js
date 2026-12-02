@@ -1,9 +1,12 @@
 /* Приложение презентации «Нижний Новгород — путешествие для детей».
    Разметка отрисовывает данные из assets/data.js; изображения и аудио —
-   отдельные оптимизированные файлы, которые загружаются по необходимости. */
+   отдельные оптимизированные файлы, которые загружаются по необходимости.
+   Маршрут достопримечательностей строится по режиму показа:
+   «Короткое путешествие» (главные места) или «Большое путешествие» (всё). */
 import { siteData as D } from './data.js';
 
 const $ = (s, root = document) => root.querySelector(s);
+const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 const escape = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const IMAGE_WIDTHS = [640, 960, 1376];
@@ -15,25 +18,58 @@ const picture = (key, alt, sizes, { priority = false } = {}) =>
   + `<source type="image/webp" srcset="${srcset(key, 'webp')}" sizes="${sizes}">`
   + `<img src="assets/images/${key}-1376.jpg" srcset="${srcset(key, 'jpg')}" sizes="${sizes}" alt="${escape(alt)}" width="1376" height="768"${priority ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"></picture>`;
 
+/* ---------- Режим показа: «short» (Короткое) / «all» (Большое путешествие) ---------- */
+
+const STORAGE_KEY = 'nn-mode';
+function loadMode() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved === 'short' || saved === 'all') return saved;
+  } catch (e) { /* localStorage недоступен — работаем в памяти */ }
+  return D.defaultMode === 'short' ? 'short' : 'all';
+}
+let mode = loadMode();
+const visibleSights = () => (mode === 'all' ? D.sights : D.sights.filter(s => s.key));
+
 /* ---------- Статические блоки контента ---------- */
 
-$('#defRoot').innerHTML = `<div class="def-header"><div><p class="eyebrow">${D.definitionEyebrow}</p><h2>${D.definitionTitle}</h2></div><p class="def-origin">${D.definitionOrigin}</p></div><div class="def-card"><p class="def-lead">${D.definition}</p><p class="def-detail">${D.definitionDetail}</p></div><div class="def-signs">${D.signs.map((s, i) => `<article class="def-sign"><div class="def-sign-head"><span class="def-sign-icon" style="--sign-bg:${s.colorSoft};--sign-fg:${s.color}">${['⌛', '✦', '?', '♡'][i]}</span><h3>${s.title}</h3></div><p>${s.text}</p></article>`).join('')}</div>`;
+function renderDefinition() {
+  const detail = D.definitionDetail.replace('{count}', D.countWords[mode] || D.countWords.all);
+  $('#defRoot').innerHTML = `<div class="def-header"><div><p class="eyebrow">${D.definitionEyebrow}</p><h2>${D.definitionTitle}</h2><div><button class="voice-btn" type="button" data-audio="definition" aria-pressed="false">🔊 Слушать</button></div></div><p class="def-origin">${D.definitionOrigin}</p></div><div class="def-card"><p class="def-lead">${D.definition}</p><p class="def-detail">${detail}</p></div><div class="def-signs">${D.signs.map((s, i) => `<article class="def-sign"><div class="def-sign-head"><span class="def-sign-icon" style="--sign-bg:${s.colorSoft};--sign-fg:${s.color}">${['⌛', '✦', '?', '♡'][i]}</span><h3>${s.title}</h3></div><p>${s.text}</p></article>`).join('')}</div>`;
+}
 
-$('#marqueeTrack').textContent = Array(4).fill(D.sights.map(s => s.name).join('  ✦  ') + '  ✦  ').join('');
+function renderMarquee() {
+  $('#marqueeTrack').textContent = Array(4).fill(visibleSights().map(s => s.name).join('  ✦  ') + '  ✦  ').join('');
+}
 
-/* ---------- Ленивое создание слайдов достопримечательностей и викторины ---------- */
+/* ---------- Динамическая сборка деки ---------- */
 
 const deck = $('#deck');
 const quizSection = $('#s-quiz');
-const slidesMeta = [
-  { title: $('#s-poster').dataset.title, el: $('#s-poster') },
-  { title: $('#s-definition').dataset.title, el: $('#s-definition') },
-  { title: $('#s-word').dataset.title, el: $('#s-word') },
-  ...D.sights.map(sight => ({ title: sight.name, sight })),
-  { title: quizSection.dataset.title, el: quizSection, isQuiz: true },
-  { title: $('#s-recap').dataset.title, el: $('#s-recap') },
-];
-const slidesCount = slidesMeta.length;
+let slidesMeta = [];
+let slidesCount = 0;
+
+function staticSlides() {
+  return [
+    { title: $('#s-poster').dataset.title, el: $('#s-poster') },
+    { title: $('#s-definition').dataset.title, el: $('#s-definition') },
+    { title: $('#s-word').dataset.title, el: $('#s-word') },
+  ];
+}
+
+function buildDeck() {
+  // Удаляем ранее созданные слайды достопримечательностей (викторина и финал — статичные).
+  for (const m of slidesMeta) {
+    if (m.sight && m.el) m.el.remove();
+  }
+  slidesMeta = [
+    ...staticSlides(),
+    ...visibleSights().map(sight => ({ title: sight.name, sight })),
+    { title: quizSection.dataset.title, el: quizSection, isQuiz: true },
+    { title: $('#s-recap').dataset.title, el: $('#s-recap') },
+  ];
+  slidesCount = slidesMeta.length;
+}
 
 function createSightSection(meta, index) {
   const s = meta.sight;
@@ -41,8 +77,10 @@ function createSightSection(meta, index) {
   section.className = 'slide';
   section.id = 's-' + s.id;
   section.dataset.title = s.name;
+  section.dataset.zone = s.zone || '';
   section.setAttribute('aria-hidden', 'true');
-  section.innerHTML = `<div class="festival-layout" style="--fest:${s.color};--fest-soft:${s.colorSoft}"><div class="fest-copy"><div class="fest-heading"><p class="fest-country">Нижний Новгород · ${s.kind}</p><h2 class="fest-name">${s.name}</h2>${s.audio ? `<div><button class="voice-btn" type="button" data-audio="${s.audio}" aria-pressed="false">🔊 Слушать</button></div>` : ''}</div><p class="fest-hook">${s.hook}</p></div><figure class="fest-visual">${picture(s.image, s.alt, SIZES_FULL)}<figcaption class="fest-stamp"><span class="fest-stamp-label">Исследуем город</span>${s.stamp}</figcaption></figure><div class="fest-wow"><span class="fest-wow-tag">ВАУ!</span><p class="fest-wow-text">${s.wow}</p></div></div>`;
+  const kicker = s.zone ? `${s.zone} · ${s.kind}` : `Нижний Новгород · ${s.kind}`;
+  section.innerHTML = `<div class="festival-layout" style="--fest:${s.color};--fest-soft:${s.colorSoft}"><div class="fest-copy"><div class="fest-heading"><p class="fest-country">${escape(kicker)}</p><h2 class="fest-name">${escape(s.name)}</h2>${s.audio ? `<div><button class="voice-btn" type="button" data-audio="${s.audio}" aria-pressed="false">🔊 Слушать</button></div>` : ''}</div><p class="fest-hook">${escape(s.hook)}</p></div><figure class="fest-visual">${picture(s.image, s.alt, SIZES_FULL)}<figcaption class="fest-stamp"><span class="fest-stamp-label">Исследуем город</span>${escape(s.stamp)}</figcaption></figure><div class="fest-wow"><span class="fest-wow-tag">ВАУ!</span><p class="fest-wow-text">${escape(s.wow)}</p></div></div>`;
   let ref = quizSection;
   for (let j = index + 1; j < slidesMeta.length; j++) {
     if (slidesMeta[j].el) { ref = slidesMeta[j].el; break; }
@@ -73,18 +111,23 @@ function renderQuiz() {
 
 const dotsNav = $('#dots');
 const progressNav = $('#progress');
-slidesMeta.forEach((meta, i) => {
-  for (const target of ['dots', 'progress']) {
-    const b = document.createElement('button');
-    b.className = target === 'dots' ? 'dot' : 'progress-seg';
-    b.type = 'button';
-    b.setAttribute('aria-label', meta.title);
-    b.dataset.title = meta.title;
-    b.innerHTML = target === 'progress' ? '<i></i>' : '';
-    b.addEventListener('click', () => go(i));
-    $('#' + target).append(b);
-  }
-});
+
+function buildNav() {
+  dotsNav.textContent = '';
+  progressNav.textContent = '';
+  slidesMeta.forEach((meta, i) => {
+    for (const target of ['dots', 'progress']) {
+      const b = document.createElement('button');
+      b.className = target === 'dots' ? 'dot' : 'progress-seg';
+      b.type = 'button';
+      b.setAttribute('aria-label', meta.title);
+      b.dataset.title = meta.title;
+      b.innerHTML = target === 'progress' ? '<i></i>' : '';
+      b.addEventListener('click', () => go(i));
+      $('#' + target).append(b);
+    }
+  });
+}
 
 let current = 0, audio = null, playing = null;
 
@@ -133,6 +176,64 @@ $('#fullscreenBtn').addEventListener('click', () => {
   else document.documentElement.requestFullscreen?.().catch(() => {});
 });
 $('#pauseSkip').addEventListener('click', () => { $('#pauseCloud').hidden = true; });
+
+/* ---------- Настройка презентации: шестерёнка и выбор на обложке ---------- */
+
+const gearBtn = $('#modeGear');
+const popover = $('#modePopover');
+const modeButtons = () => $$('.mode-option, .mode-card');
+
+function syncModeUI() {
+  for (const b of modeButtons()) b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
+  $('#modeGearLabel').textContent = D.modes[mode].label;
+  gearBtn.setAttribute('aria-expanded', String(!popover.hidden));
+}
+
+function closePopover() {
+  popover.hidden = true;
+  syncModeUI();
+}
+
+function setMode(next) {
+  if (next !== 'short' && next !== 'all') return;
+  if (next === mode) { closePopover(); return; }
+  // Запоминаем место остановки: в новом режиме открываем ту же достопримечательность (если она там есть).
+  const currentMeta = slidesMeta[current];
+  const currentSight = currentMeta && currentMeta.sight ? currentMeta.sight.id : null;
+  const currentStatic = currentMeta && currentMeta.el ? currentMeta.el.id : null;
+  mode = next;
+  try { localStorage.setItem(STORAGE_KEY, mode); } catch (e) { /* приватный режим — без сохранения */ }
+  stopAudio();
+  buildDeck();
+  buildNav();
+  renderDefinition();
+  renderMarquee();
+  let target = 0;
+  if (currentSight) {
+    const idx = slidesMeta.findIndex(m => m.sight && m.sight.id === currentSight);
+    if (idx >= 0) target = idx;
+  } else if (currentStatic) {
+    const idx = slidesMeta.findIndex(m => m.el && m.el.id === currentStatic);
+    if (idx >= 0) target = idx;
+  }
+  go(target);
+  closePopover();
+  syncModeUI();
+}
+
+for (const b of modeButtons()) b.addEventListener('click', () => setMode(b.dataset.mode));
+
+gearBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  popover.hidden = !popover.hidden;
+  syncModeUI();
+});
+document.addEventListener('click', e => {
+  if (!popover.hidden && !e.target.closest('#modePopover') && !e.target.closest('#modeGear')) closePopover();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !popover.hidden) closePopover();
+});
 
 /* ---------- Делегированные клики: озвучка по требованию, ответы викторины ---------- */
 
@@ -253,4 +354,9 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleFi
 
 /* ---------- Старт ---------- */
 
+renderDefinition();
+renderMarquee();
+buildDeck();
+buildNav();
+syncModeUI();
 go(0);
