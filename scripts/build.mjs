@@ -12,11 +12,6 @@ import { fileURLToPath } from 'url';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
 const WIDTHS = [640, 960, 1376];
-const pkg = JSON.parse(await fs.readFile(path.join(root, 'package.json'), 'utf8'));
-// Fingerprint для сброса кэша GitHub Pages / браузера при каждом релизе.
-const ASSET_VERSION = process.env.ASSET_VERSION || pkg.version;
-const withV = url => `${url}?v=${ASSET_VERSION}`;
-console.log(`asset version: ${ASSET_VERSION}`);
 const k = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
 await fs.rm(dist, { recursive: true, force: true });
@@ -48,45 +43,26 @@ for (const name of names) {
 }
 console.log(`images: ${names.length} sources → ${imageReport.length} files, ${(imageBytes / 1024 / 1024).toFixed(2)} MiB`);
 
-/* ---------- 2. CSS (минификация + fingerprint в url()) ---------- */
+/* ---------- 2. CSS ---------- */
 const css = await fs.readFile(path.join(root, 'assets/styles.css'), 'utf8');
 const cssOut = await transform(css, { loader: 'css', minify: true });
-const cssFingerprinted = cssOut.code.replace(/url\((fonts\/[^)'"]+)\)/g, (m, p) => `url(${withV(p)})`);
-await fs.writeFile(path.join(dist, 'assets/styles.css'), cssFingerprinted);
-console.log(`css: ${k(Buffer.byteLength(css))} → ${k(Buffer.byteLength(cssFingerprinted))} B`);
+await fs.writeFile(path.join(dist, 'assets/styles.css'), cssOut.code);
+console.log(`css: ${k(Buffer.byteLength(css))} → ${k(Buffer.byteLength(cssOut.code))} B`);
 
-/* ---------- 3. JS (bundle + minify + fingerprint) ---------- */
-const jsOut = await build({
+/* ---------- 3. JS (bundle + minify) ---------- */
+await build({
   entryPoints: [path.join(root, 'assets/app.js')],
   bundle: true,
   minify: true,
   format: 'esm',
   target: 'es2020',
-  write: false,
+  outfile: path.join(dist, 'assets/app.js'),
   logLevel: 'silent',
 });
-const jsFingerprinted = jsOut.outputFiles[0].text.replaceAll('__ASSET_VERSION__', ASSET_VERSION);
-await fs.writeFile(path.join(dist, 'assets/app.js'), jsFingerprinted);
 console.log('js: bundle + minify → dist/assets/app.js');
 
-/* ---------- 4. HTML (fingerprint всех локальных ресурсов) + копирование статики ---------- */
-const htmlSrc = await fs.readFile(path.join(root, 'index.html'), 'utf8');
-const fingerprintSrcset = value =>
-  value.split(',').map(part => {
-    const bits = part.trim().split(/\s+/);
-    if (bits[0].startsWith('assets/')) bits[0] = withV(bits[0]);
-    return bits.join(' ');
-  }).join(', ');
-const single = value => (value.startsWith('assets/') ? withV(value) : value);
-const htmlOut = htmlSrc.replace(
-  /(src|href|srcset|imagesrcset)="([^"]+)"/g,
-  (match, attr, value) => {
-    if (!value.startsWith('assets/')) return match;
-    const isList = attr === 'srcset' || attr === 'imagesrcset';
-    return `${attr}="${isList ? fingerprintSrcset(value) : withV(value)}"`;
-  },
-);
-await fs.writeFile(path.join(dist, 'index.html'), htmlOut);
+/* ---------- 4. Копирование статики ---------- */
+await fs.copyFile(path.join(root, 'index.html'), path.join(dist, 'index.html'));
 await fs.copyFile(path.join(root, 'assets/favicon.svg'), path.join(dist, 'assets/favicon.svg'));
 for (const dir of ['audio', 'fonts']) {
   for (const file of await fs.readdir(path.join(root, 'assets', dir))) {
