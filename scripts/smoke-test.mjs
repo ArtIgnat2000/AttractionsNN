@@ -112,6 +112,9 @@ const $ = s => doc.querySelector(s);
 const $$ = s => [...doc.querySelectorAll(s)];
 const slides = () => $$('.slide');
 
+// Автозапуск: при открытии создаётся аудио обложки
+ok(createdAudio.length === 1 && createdAudio[0].endsWith('assets/audio/intro.mp3'), 'при открытии страницы аудио обложки запускается автоматически');
+
 ok($$('.dot').length === TOTAL_ALL, `создано ${TOTAL_ALL} точек-навигации (большое путешествие)`);
 ok($$('.progress-seg').length === TOTAL_ALL, `создано ${TOTAL_ALL} сегментов прогресса`);
 ok(Number($('#counter').textContent.split('/')[1]) === TOTAL_ALL, `счётчик показывает ${TOTAL_ALL} слайдов`);
@@ -134,21 +137,27 @@ ok($('#s-kremlin') && $('#s-kremlin').classList.contains('active'), 'первы�
 goTo(QUIZ_ALL); // викторина
 ok(!!$('#quizRoot .quiz-questions'), 'викторина отрисована при приближении');
 ok($$('.quiz-answer').length === siteData.quiz.questions.reduce((n, q) => n + q.answers.length, 0), 'варианты ответа соответствуют данным викторины');
+ok($('#quizVisual img') && $('#quizVisual img').getAttribute('src').includes('kremlin-1376.jpg'), 'иллюстрация к 1-му вопросу — Нижегородский кремль');
 
 // Ответить на все вопросы первыми вариантами
 const data = siteData;
 for (let qi = 0; qi < data.quiz.questions.length; qi++) {
   const firstBtn = $(`.quiz-answer[data-q="${qi}"][data-a="0"]`);
   firstBtn.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+  if (qi === 0) {
+    ok($('#quizVisual img').getAttribute('src').includes('pokrovskaya-1376.jpg'), 'после ответа на 1-й вопрос иллюстрация переключилась на 2-й');
+  }
 }
+ok($('#quizVisual img').getAttribute('src').includes('owl-1376.jpg'), 'после всех ответов иллюстрация — сова');
 const expected = data.quiz.questions.reduce((acc, q) => acc + (q.correct === 0 ? 1 : 0), 0);
 ok($('#quizResult').hidden === false, 'после 4 ответов показан результат викторины');
 ok(Number($('#stars').textContent) === expected, `звёздочек: ${expected} (по данным)`);
 
 // Озвучка: по нажатию создаётся Audio с правильным URL, повторное нажатие останавливает
 const voiceBtn = $('#voiceCurrent');
+const audioBefore = createdAudio.length;
 voiceBtn.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
-ok(createdAudio.length === 1 && createdAudio[0].startsWith('assets/audio/quiz.mp3'), 'озвучка грузится только после нажатия');
+ok(createdAudio.length === audioBefore + 1 && createdAudio[createdAudio.length - 1].startsWith('assets/audio/quiz.mp3'), 'по нажатию создаётся аудио текущего слайда (викторины)');
 ok(voiceBtn.classList.contains('playing'), 'кнопка озвучки в состоянии воспроизведения');
 voiceBtn.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
 ok(!voiceBtn.classList.contains('playing'), 'повторное нажатие останавливает озвучку');

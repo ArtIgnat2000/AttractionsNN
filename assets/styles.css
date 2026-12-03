@@ -182,7 +182,10 @@ main { height: 100svh; max-width: 1440px; margin: auto; padding: 76px clamp(20px
 .recap-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
 
 /* Озвучка: единственная кнопка «Слушать» — слева в нижней панели */
-.voice-current { position: absolute; left: clamp(10px, 2vw, 26px); top: 50%; transform: translateY(-50%); height: 42px; display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; border: 1px solid #aebbbd; border-radius: 999px; background: #fffefa; color: var(--ink); font-size: 14px; font-weight: 800; cursor: pointer; transition: background .16s, border-color .16s; white-space: nowrap; }
+.voice-current { flex: none; height: 42px; display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; border: 1px solid #aebbbd; border-radius: 999px; background: #fffefa; color: var(--ink); font-size: 14px; font-weight: 800; cursor: pointer; transition: background .16s, border-color .16s, box-shadow .16s; white-space: nowrap; }
+.voice-current.attn { border-color: var(--gold); animation: voicePulse 1.6s ease-in-out infinite; }
+@keyframes voicePulse { 0%, 100% { box-shadow: 0 0 0 0 #b68b4866; } 50% { box-shadow: 0 0 0 8px #b68b4800; } }
+@media (prefers-reduced-motion: reduce) { .voice-current.attn { animation: none; } }
 .voice-current:hover { background: #f0e3c7; border-color: var(--gold); }
 .voice-current.playing { background: #20344b; border-color: #20344b; color: #fffefa; }
 
@@ -196,11 +199,10 @@ main { height: 100svh; max-width: 1440px; margin: auto; padding: 76px clamp(20px
 .cover-title span { color: #a57630; }
 .cover-art, .fest-visual, .recap-visual { position: relative; width: 100%; overflow: hidden; border-radius: 16px; background: #e7e4d9; }
 .cover-art img, .fest-visual img, .recap-visual img { display: block; width: 100%; height: clamp(250px, 45vh, 520px); object-fit: cover; object-position: center; }
-.cover-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 20px; padding: 11px 16px; border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 14px; background: #fffefa; }
+.cover-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 20px; padding: 11px 16px; border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 14px; background: #fffefa; }
 .project-credit { display: flex; align-items: center; gap: 12px; color: var(--ink); font: 700 clamp(16px, 1.9vw, 22px)/1.25 var(--font-display); letter-spacing: -.01em; min-width: 0; }
 .project-logo { flex: none; width: 44px; height: 51px; object-fit: contain; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px var(--line); }
 .project-credit span { color: var(--gold); }
-.release-line { margin: 0; color: var(--muted); font: 700 11px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; text-align: right; }
 .release-tag { position: absolute; right: clamp(10px, 2vw, 26px); top: 50%; transform: translateY(-50%); font: 700 10.5px var(--font-mono); color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; letter-spacing: .06em; white-space: nowrap; }
 @media (max-width: 720px) { .release-tag { display: none; } }
 
@@ -256,6 +258,7 @@ main { height: 100svh; max-width: 1440px; margin: auto; padding: 76px clamp(20px
 .quiz-body { display: grid; grid-template-columns: minmax(0, .38fr) minmax(0, 1fr); gap: clamp(18px, 3vw, 36px); align-items: start; }
 .quiz-visual { position: relative; width: 100%; overflow: hidden; border-radius: 16px; background: #e7e4d9; box-shadow: 0 0 0 4px #f0e3c7, 0 26px 56px -22px #aa7a31; }
 .quiz-visual img { display: block; width: 100%; height: clamp(220px, 42vh, 460px); object-fit: cover; }
+.quiz-visual-caption { position: absolute; inset: auto 0 0; padding: 26px 14px 12px; background: linear-gradient(transparent, #16233ad9); color: #fffefa; font: 700 12.5px var(--font-mono); letter-spacing: .03em; }
 .quiz-questions { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .quiz-question { padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: #fffefa; }
 .quiz-question-text { font-size: clamp(16px, 1.7vw, 20px); font-weight: 800; line-height: 1.35; }
@@ -428,7 +431,6 @@ h1, h2, h3, p, figcaption, button {
   .cover-title { font-size: clamp(24px, 3vw, 38px); }
   .cover-art img { height: clamp(140px, 33vh, 320px); }
   .cover-meta { padding: 8px 12px; border-radius: 12px; }
-  .release-line { font-size: 9px; }
   .project-credit { font-size: 13px; gap: 8px; }
   .project-logo { width: 34px; height: 40px; }
   .mode-picker { gap: 8px; }

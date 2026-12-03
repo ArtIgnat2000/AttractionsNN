@@ -97,10 +97,25 @@ function ensureSlide(i) {
 /* ---------- Викторина ---------- */
 
 let answered = 0, score = 0;
+let quizAnswered = [];
+const quizVisualHTML = i => {
+  if (i === -1) return `${picture('owl', 'Сказочная сова поздравляет: все вопросы отвечены!', SIZES_OWL)}<figcaption class="quiz-visual-caption">Все вопросы отвечены!</figcaption>`;
+  const q = D.quiz.questions[i];
+  const key = q.image || 'owl';
+  const caption = q.imageCaption || 'Нижний Новгород';
+  return `${picture(key, caption, SIZES_OWL)}<figcaption class="quiz-visual-caption">${escape(caption)}</figcaption>`;
+};
+function updateQuizVisual() {
+  const fig = $('#quizVisual');
+  if (!fig) return;
+  const next = D.quiz.questions.findIndex((_, i) => !quizAnswered[i]);
+  fig.innerHTML = quizVisualHTML(next);
+}
 function renderQuiz() {
   answered = score = 0;
+  quizAnswered = D.quiz.questions.map(() => false);
   quizRendered = true;
-  $('#quizRoot').innerHTML = `<div class="quiz-header"><div><p class="eyebrow">${D.quiz.eyebrow}</p><h2>Викторина</h2></div><div class="quiz-stars">Звёздочки <span class="quiz-stars-value" id="stars">0</span> / 4</div></div><div class="quiz-body"><figure class="quiz-visual">${picture('owl', 'Сказочная сова приглашает вспомнить Нижний Новгород', SIZES_OWL)}</figure><div class="quiz-questions">${D.quiz.questions.map((q, i) => `<article class="quiz-question"><p class="quiz-question-text">${i + 1}. ${q.text}</p><div class="quiz-answers">${q.answers.map((a, j) => `<button class="quiz-answer" type="button" data-q="${i}" data-a="${j}">${a}</button>`).join('')}</div><p class="quiz-feedback" aria-live="polite"></p></article>`).join('')}<div class="quiz-result" id="quizResult" hidden><p class="quiz-result-text"></p><button class="quiz-replay" type="button">Попробовать снова ↺</button></div></div></div>`;
+  $('#quizRoot').innerHTML = `<div class="quiz-header"><div><p class="eyebrow">${D.quiz.eyebrow}</p><h2>Викторина</h2></div><div class="quiz-stars">Звёздочки <span class="quiz-stars-value" id="stars">0</span> / 4</div></div><div class="quiz-body"><figure class="quiz-visual" id="quizVisual">${quizVisualHTML(0)}</figure><div class="quiz-questions">${D.quiz.questions.map((q, i) => `<article class="quiz-question"><p class="quiz-question-text">${i + 1}. ${q.text}</p><div class="quiz-answers">${q.answers.map((a, j) => `<button class="quiz-answer" type="button" data-q="${i}" data-a="${j}">${a}</button>`).join('')}</div><p class="quiz-feedback" aria-live="polite"></p></article>`).join('')}<div class="quiz-result" id="quizResult" hidden><p class="quiz-result-text"></p><button class="quiz-replay" type="button">Попробовать снова ↺</button></div></div></div>`;
   scheduleFit();
 }
 
@@ -242,22 +257,28 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !popover.hidden) closePopover();
 });
 
-/* ---------- Делегированные клики: озвучка по требованию, ответы викторины ---------- */
+/* ---------- Делегированные клики: озвучка, ответы викторины ---------- */
 
 const AUDIO_KEY = /^[a-z0-9-]+$/;
-voiceCurrent.addEventListener('click', () => {
-  if (playing === voiceCurrent) { stopAudio(); return; }
-  const key = currentAudioKey();
-  if (!AUDIO_KEY.test(key)) return;
+function startAudio(key) {
+  // Аудио создаётся только по нажатию пользователя (или при автозапуске обложки) и сразу загружается.
   stopAudio();
-  // Аудио создаётся только по нажатию пользователя и сразу загружается.
+  voiceCurrent.classList.remove('attn');
   audio = new Audio(`assets/audio/${key}.mp3`);
   playing = voiceCurrent;
   syncVoiceButton();
   audio.addEventListener('ended', stopAudio, { once: true });
   audio.addEventListener('error', stopAudio, { once: true });
   const playResult = audio.play();
-  if (playResult && typeof playResult.catch === 'function') playResult.catch(stopAudio);
+  if (playResult && typeof playResult.catch === 'function') {
+    playResult.catch(() => { stopAudio(); voiceCurrent.classList.add('attn'); });
+  }
+}
+voiceCurrent.addEventListener('click', () => {
+  if (playing === voiceCurrent) { stopAudio(); return; }
+  const key = currentAudioKey();
+  if (!AUDIO_KEY.test(key)) return;
+  startAudio(key);
 });
 document.addEventListener('click', e => {
   const a = e.target.closest('.quiz-answer');
@@ -271,6 +292,8 @@ document.addEventListener('click', e => {
     });
     if (!correct) a.classList.add('wrong'); else score++;
     answered++;
+    quizAnswered[+a.dataset.q] = true;
+    updateQuizVisual();
     const f = box.querySelector('.quiz-feedback');
     f.textContent = correct ? 'Верно! +1 звёздочка' : 'Правильный ответ: ' + q.answers[q.correct];
     f.classList.add(correct ? 'good' : 'bad');
@@ -360,3 +383,8 @@ buildDeck();
 buildNav();
 syncModeUI();
 go(0);
+// Автозапуск озвучки обложки при открытии: браузер может отклонить без жеста пользователя — тогда просто оставляем кнопку «Слушать» заметной.
+try {
+  const autoKey = currentAudioKey();
+  if (AUDIO_KEY.test(autoKey) && !audio) startAudio(autoKey);
+} catch (e) { /* автозапуск недоступен — ждём жест пользователя */ }
