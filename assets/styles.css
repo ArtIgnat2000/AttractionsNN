@@ -179,14 +179,12 @@ main { height: 100svh; max-width: 1440px; margin: auto; padding: 76px clamp(20px
 .slide { display: none; position: relative; min-height: calc(100svh - 164px); }
 .slide.active { display: flex; flex-direction: column; justify-content: center; }
 
-/* Кнопка озвучки */
-.voice-btn { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; padding: 9px 16px; border: 1px solid #aebbbd; border-radius: 999px; background: #fffefa; color: var(--ink); font-size: 14px; font-weight: 800; cursor: pointer; transition: background .16s, border-color .16s; }
-.voice-btn:hover { background: #f0e3c7; border-color: var(--gold); }
-.voice-btn.playing { background: #20344b; border-color: #20344b; color: #fffefa; }
-.fest-heading .voice-btn, .cover-heading .voice-btn { margin-top: 14px; }
-.discovery .voice-btn { margin-top: 22px; }
 .recap-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
-.recap-actions .voice-btn { margin-top: 0; }
+
+/* Озвучка: единственная кнопка «Слушать» — слева в нижней панели */
+.voice-current { position: absolute; left: clamp(10px, 2vw, 26px); top: 50%; transform: translateY(-50%); height: 42px; display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; border: 1px solid #aebbbd; border-radius: 999px; background: #fffefa; color: var(--ink); font-size: 14px; font-weight: 800; cursor: pointer; transition: background .16s, border-color .16s; white-space: nowrap; }
+.voice-current:hover { background: #f0e3c7; border-color: var(--gold); }
+.voice-current.playing { background: #20344b; border-color: #20344b; color: #fffefa; }
 
 /* Обложка */
 .cover-card, .festival-layout, .recap-layout { width: 100%; }
@@ -314,6 +312,8 @@ main { height: 100svh; max-width: 1440px; margin: auto; padding: 76px clamp(20px
   .quiz-visual img { height: auto; aspect-ratio: 16 / 9; }
 }
 @media (max-width: 520px) {
+  .voice-current { padding: 0; width: 38px; justify-content: center; }
+  .voice-current-text { display: none; }
   main { padding-left: 18px; padding-right: 18px; }
   .def-signs { grid-template-columns: minmax(0, 1fr); }
   .def-origin { font-size: 11px; }
@@ -420,7 +420,7 @@ h1, h2, h3, p, figcaption, button {
 
   h2 { font-size: clamp(24px, 3vw, 36px); }
   .eyebrow, .cover-label, .fest-country { margin-bottom: 6px; font-size: 11px; }
-  .voice-btn { margin-top: 8px; padding: 7px 13px; font-size: 12px; }
+  .voice-current { height: 36px; padding: 0 13px; font-size: 12px; gap: 6px; }
 
   /* Афиша */
   .cover-card { gap: 8px; }
@@ -453,7 +453,6 @@ h1, h2, h3, p, figcaption, button {
   .discovery-scenes img { aspect-ratio: 1.6; }
   .discovery-scenes figcaption { margin-top: 6px; font-size: clamp(13px, 1.3vw, 16px); }
   .discovery-answer { margin-top: 12px; font-size: clamp(15px, 1.6vw, 19px); }
-  .discovery .voice-btn { margin-top: 10px; }
 
   /* Истории достопримечательностей */
   .festival-layout { gap: 12px; }
