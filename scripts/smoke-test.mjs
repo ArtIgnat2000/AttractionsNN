@@ -137,18 +137,16 @@ ok($('#s-kremlin') && $('#s-kremlin').classList.contains('active'), 'первы�
 goTo(QUIZ_ALL); // викторина
 ok(!!$('#quizRoot .quiz-questions'), 'викторина отрисована при приближении');
 ok($$('.quiz-answer').length === siteData.quiz.questions.reduce((n, q) => n + q.answers.length, 0), 'варианты ответа соответствуют данным викторины');
-ok($('#quizVisual img') && $('#quizVisual img').getAttribute('src').includes('kremlin-1376.jpg'), 'иллюстрация к 1-му вопросу — Нижегородский кремль');
+const thumbSrcs = $$('.quiz-question-visual img').map(i => i.getAttribute('src'));
+ok(thumbSrcs.length === siteData.quiz.questions.length, 'иллюстрация у каждого вопроса — все выведены сразу');
+ok(thumbSrcs.every((src, i) => src.includes(`${siteData.quiz.questions[i].image}-1376.jpg`)), 'иллюстрации соответствуют вопросам (кремль, Покровская, Невского, ярмарка)');
 
 // Ответить на все вопросы первыми вариантами
 const data = siteData;
 for (let qi = 0; qi < data.quiz.questions.length; qi++) {
   const firstBtn = $(`.quiz-answer[data-q="${qi}"][data-a="0"]`);
   firstBtn.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
-  if (qi === 0) {
-    ok($('#quizVisual img').getAttribute('src').includes('pokrovskaya-1376.jpg'), 'после ответа на 1-й вопрос иллюстрация переключилась на 2-й');
-  }
 }
-ok($('#quizVisual img').getAttribute('src').includes('owl-1376.jpg'), 'после всех ответов иллюстрация — сова');
 const expected = data.quiz.questions.reduce((acc, q) => acc + (q.correct === 0 ? 1 : 0), 0);
 ok($('#quizResult').hidden === false, 'после 4 ответов показан результат викторины');
 ok(Number($('#stars').textContent) === expected, `звёздочек: ${expected} (по данным)`);

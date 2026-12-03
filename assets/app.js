@@ -11,7 +11,7 @@ const escape = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&l
 
 const IMAGE_WIDTHS = [640, 960, 1376];
 const SIZES_FULL = '(max-width: 1440px) 90vw, 1296px';
-const SIZES_OWL = '(max-width: 900px) calc(100vw - 40px), 470px';
+const SIZES_QUIZ_THUMB = '(max-width: 520px) calc(100vw - 32px), clamp(108px, 14vw, 168px)';
 const srcset = (key, ext) => IMAGE_WIDTHS.map(w => `assets/images/${key}-${w}.${ext} ${w}w`).join(', ');
 const picture = (key, alt, sizes, { priority = false } = {}) =>
   `<picture><source type="image/avif" srcset="${srcset(key, 'avif')}" sizes="${sizes}">`
@@ -97,25 +97,15 @@ function ensureSlide(i) {
 /* ---------- Викторина ---------- */
 
 let answered = 0, score = 0;
-let quizAnswered = [];
-const quizVisualHTML = i => {
-  if (i === -1) return `${picture('owl', 'Сказочная сова поздравляет: все вопросы отвечены!', SIZES_OWL)}<figcaption class="quiz-visual-caption">Все вопросы отвечены!</figcaption>`;
-  const q = D.quiz.questions[i];
+const quizThumbHTML = q => {
   const key = q.image || 'owl';
   const caption = q.imageCaption || 'Нижний Новгород';
-  return `${picture(key, caption, SIZES_OWL)}<figcaption class="quiz-visual-caption">${escape(caption)}</figcaption>`;
+  return `<figure class="quiz-question-visual">${picture(key, caption, SIZES_QUIZ_THUMB)}<figcaption class="quiz-question-caption">${escape(caption)}</figcaption></figure>`;
 };
-function updateQuizVisual() {
-  const fig = $('#quizVisual');
-  if (!fig) return;
-  const next = D.quiz.questions.findIndex((_, i) => !quizAnswered[i]);
-  fig.innerHTML = quizVisualHTML(next);
-}
 function renderQuiz() {
   answered = score = 0;
-  quizAnswered = D.quiz.questions.map(() => false);
   quizRendered = true;
-  $('#quizRoot').innerHTML = `<div class="quiz-header"><div><p class="eyebrow">${D.quiz.eyebrow}</p><h2>Викторина</h2></div><div class="quiz-stars">Звёздочки <span class="quiz-stars-value" id="stars">0</span> / 4</div></div><div class="quiz-body"><figure class="quiz-visual" id="quizVisual">${quizVisualHTML(0)}</figure><div class="quiz-questions">${D.quiz.questions.map((q, i) => `<article class="quiz-question"><p class="quiz-question-text">${i + 1}. ${q.text}</p><div class="quiz-answers">${q.answers.map((a, j) => `<button class="quiz-answer" type="button" data-q="${i}" data-a="${j}">${a}</button>`).join('')}</div><p class="quiz-feedback" aria-live="polite"></p></article>`).join('')}<div class="quiz-result" id="quizResult" hidden><p class="quiz-result-text"></p><button class="quiz-replay" type="button">Попробовать снова ↺</button></div></div></div>`;
+  $('#quizRoot').innerHTML = `<div class="quiz-header"><div><p class="eyebrow">${D.quiz.eyebrow}</p><h2>Викторина</h2></div><div class="quiz-stars">Звёздочки <span class="quiz-stars-value" id="stars">0</span> / 4</div></div><div class="quiz-questions">${D.quiz.questions.map((q, i) => `<article class="quiz-question">${quizThumbHTML(q)}<div class="quiz-question-body"><p class="quiz-question-text">${i + 1}. ${q.text}</p><div class="quiz-answers">${q.answers.map((a, j) => `<button class="quiz-answer" type="button" data-q="${i}" data-a="${j}">${a}</button>`).join('')}</div><p class="quiz-feedback" aria-live="polite"></p></div></article>`).join('')}<div class="quiz-result" id="quizResult" hidden><p class="quiz-result-text"></p><button class="quiz-replay" type="button">Попробовать снова ↺</button></div></div>`;
   scheduleFit();
 }
 
@@ -292,8 +282,6 @@ document.addEventListener('click', e => {
     });
     if (!correct) a.classList.add('wrong'); else score++;
     answered++;
-    quizAnswered[+a.dataset.q] = true;
-    updateQuizVisual();
     const f = box.querySelector('.quiz-feedback');
     f.textContent = correct ? 'Верно! +1 звёздочка' : 'Правильный ответ: ' + q.answers[q.correct];
     f.classList.add(correct ? 'good' : 'bad');
