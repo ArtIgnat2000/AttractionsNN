@@ -38,10 +38,6 @@ function renderDefinition() {
   $('#defRoot').innerHTML = `<div class="def-header"><div><p class="eyebrow">${D.definitionEyebrow}</p><h2>${D.definitionTitle}</h2><div><button class="voice-btn" type="button" data-audio="definition" aria-pressed="false">🔊 Слушать</button></div></div><p class="def-origin">${D.definitionOrigin}</p></div><div class="def-card"><p class="def-lead">${D.definition}</p><p class="def-detail">${detail}</p></div><div class="def-signs">${D.signs.map((s, i) => `<article class="def-sign"><div class="def-sign-head"><span class="def-sign-icon" style="--sign-bg:${s.colorSoft};--sign-fg:${s.color}">${['⌛', '✦', '?', '♡'][i]}</span><h3>${s.title}</h3></div><p>${s.text}</p></article>`).join('')}</div>`;
 }
 
-function renderMarquee() {
-  $('#marqueeTrack').textContent = Array(4).fill(visibleSights().map(s => s.name).join('  ✦  ') + '  ✦  ').join('');
-}
-
 /* ---------- Динамическая сборка деки ---------- */
 
 const deck = $('#deck');
@@ -207,7 +203,6 @@ function setMode(next) {
   buildDeck();
   buildNav();
   renderDefinition();
-  renderMarquee();
   let target = 0;
   if (currentSight) {
     const idx = slidesMeta.findIndex(m => m.sight && m.sight.id === currentSight);
@@ -355,7 +350,6 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleFi
 /* ---------- Старт ---------- */
 
 renderDefinition();
-renderMarquee();
 buildDeck();
 buildNav();
 syncModeUI();
