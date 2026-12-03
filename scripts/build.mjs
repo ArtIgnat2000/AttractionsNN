@@ -64,6 +64,7 @@ console.log('js: bundle + minify → dist/assets/app.js');
 /* ---------- 4. Копирование статики ---------- */
 await fs.copyFile(path.join(root, 'index.html'), path.join(dist, 'index.html'));
 await fs.copyFile(path.join(root, 'assets/favicon.svg'), path.join(dist, 'assets/favicon.svg'));
+await fs.copyFile(path.join(root, 'assets/images/naash-logo.png'), path.join(dist, 'assets/images/naash-logo.png'));
 for (const dir of ['audio', 'fonts']) {
   for (const file of await fs.readdir(path.join(root, 'assets', dir))) {
     await fs.copyFile(path.join(root, 'assets', dir, file), path.join(dist, 'assets', dir, file));
