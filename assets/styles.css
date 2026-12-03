@@ -285,10 +285,6 @@ main { height: 100svh; max-width: 1440px; margin: auto; padding: 76px clamp(20px
 /* Конфетти в финале */
 .confetti-canvas { position: fixed; inset: 0; z-index: 55; pointer-events: none; }
 
-/* Бегущая строка афиши на обложке */
-.marquee { overflow: hidden; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 7px 0; }
-.marquee-track { display: inline-block; white-space: nowrap; font: 700 11px var(--font-mono); letter-spacing: .22em; text-transform: uppercase; color: #805e28; animation: marqueeMove 46s linear infinite; }
-@keyframes marqueeMove { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
 /* Финал */
 .recap-layout { display: flex; flex-direction: column; gap: 14px; }
@@ -433,7 +429,6 @@ h1, h2, h3, p, figcaption, button {
   .cover-meta { padding: 8px 12px; border-radius: 12px; }
   .release-line { font-size: 9px; }
   .project-credit { font-size: 14px; }
-  .marquee { padding: 5px 0; }
   .mode-picker { gap: 8px; }
   .mode-picker-title { margin-bottom: 0; }
   .mode-card { padding: 6px 12px 6px 9px; gap: 10px; }
@@ -500,5 +495,4 @@ h1, h2, h3, p, figcaption, button {
   .recap-visual img { height: clamp(90px, 22vh, 180px); }
   .quiz-visual img { height: clamp(90px, 26vh, 180px); }
   .def-sign p { font-size: 10px; line-height: 1.3; }
-  .marquee { display: none; }
 }
