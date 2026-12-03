@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Интерактивная презентация для детей: достопримечательности Нижнего Новгорода, озвучка и викторина. Проект Виктора Игнатьева, 4Б класс.">
+<meta name="description" content="Интерактивная презентация для детей: достопримечательности Нижнего Новгорода, озвучка и викторина. Проект Виктора и Николая Игнатьевых · НААШ 186.">
 <meta name="theme-color" content="#fbf7ef">
 <title>Нижний Новгород — путешествие для детей</title>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
@@ -31,13 +31,12 @@
 <main id="deck">
 
   <!-- s00 Афиша -->
-  <section class="slide active" id="s-poster" data-title="Афиша">
+  <section class="slide active" id="s-poster" data-title="Афиша" data-audio="intro">
     <div class="cover-card">
       <div class="cover-copy">
         <div class="cover-heading">
           <p class="cover-label">Достопримечательности Нижнего Новгорода</p>
           <h1 class="cover-title">Нижний Новгород<span aria-hidden="true">!</span></h1>
-          <button class="voice-btn" type="button" data-audio="intro" aria-label="Прослушать озвучку" aria-pressed="false">🔊 Слушать</button>
         </div>
       </div>
       <figure class="cover-art">
@@ -53,23 +52,22 @@
         <button class="mode-card" type="button" data-mode="all" aria-pressed="true"><span class="mode-card-badge">27</span><span class="mode-card-text"><b>Большое путешествие</b><span>полный маршрут: кремль, улицы, Стрелка и окраины</span></span></button>
       </div>
       <div class="cover-meta">
-        <p class="project-credit">Проект <span>Виктора Игнатьева</span> · 4Б класс</p>
+        <p class="project-credit">Проект <span>Виктора и Николая Игнатьевых</span> · НААШ 186</p>
         <p class="release-line">Выпуск 3.0.0 · 2 декабря 2026</p>
       </div>
     </div>
   </section>
 
   <!-- s01 Что такое достопримечательность -->
-  <section class="slide" id="s-definition" data-title="Что такое достопримечательность?">
+  <section class="slide" id="s-definition" data-title="Что такое достопримечательность?" data-audio="definition">
     <div class="def-layout" id="defRoot"></div>
   </section>
 
   <!-- s02 Три места и один вопрос -->
-  <section class="slide" id="s-word" data-title="Что объединяет эти места?">
+  <section class="slide" id="s-word" data-title="Что объединяет эти места?" data-audio="word">
     <div class="discovery">
       <p class="eyebrow">Посмотрим вместе</p>
       <h2>Что объединяет эти места?</h2>
-      <div><button class="voice-btn" type="button" data-audio="word" aria-pressed="false">🔊 Слушать</button></div>
       <div class="discovery-scenes">
         <figure>
           <picture>
@@ -102,12 +100,12 @@
   </section>
 
   <!-- Слайды достопримечательностей вставляются перед Викториной по мере навигации -->
-  <section class="slide" id="s-quiz" data-title="Викторина">
+  <section class="slide" id="s-quiz" data-title="Викторина" data-audio="quiz">
     <div class="quiz-layout" id="quizRoot"></div>
   </section>
 
   <!-- s-recap Что запомнить -->
-  <section class="slide" id="s-recap" data-title="Что запомнить">
+  <section class="slide" id="s-recap" data-title="Что запомнить" data-audio="finale">
     <div class="recap-layout">
       <div class="recap-heading">
         <div><p class="eyebrow">До новых встреч!</p><h2>Нижний Новгород ждёт тебя!</h2></div>
@@ -121,7 +119,6 @@
         </picture>
       </figure>
       <div class="recap-actions">
-        <button class="voice-btn" type="button" data-audio="finale" aria-label="Прослушать озвучку" aria-pressed="false">🔊 Слушать</button>
         <button class="restart-btn" type="button" id="restartBtn">Начать сначала ↺</button>
       </div>
     </div>
@@ -139,6 +136,7 @@
 </div>
 
 <nav class="controls" aria-label="Управление презентацией">
+  <button class="voice-current" id="voiceCurrent" type="button" aria-label="Прослушать озвучку этого слайда" aria-pressed="false"><span aria-hidden="true">🔊</span><span class="voice-current-text">Слушать</span></button>
   <button class="control" id="previousSlide" type="button" aria-label="Предыдущий слайд" title="Назад (←)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
   <span class="counter" id="counter">1 / 32</span>
   <button class="control" id="nextSlide" type="button" aria-label="Следующий слайд" title="Вперёд (→)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>

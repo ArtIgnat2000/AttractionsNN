@@ -146,7 +146,7 @@ ok($('#quizResult').hidden === false, 'после 4 ответов показа�
 ok(Number($('#stars').textContent) === expected, `звёздочек: ${expected} (по данным)`);
 
 // Озвучка: по нажатию создаётся Audio с правильным URL, повторное нажатие останавливает
-const voiceBtn = $('.quiz-header .voice-btn');
+const voiceBtn = $('#voiceCurrent');
 voiceBtn.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
 ok(createdAudio.length === 1 && createdAudio[0].startsWith('assets/audio/quiz.mp3'), 'озвучка грузится только после нажатия');
 ok(voiceBtn.classList.contains('playing'), 'кнопка озвучки в состоянии воспроизведения');
